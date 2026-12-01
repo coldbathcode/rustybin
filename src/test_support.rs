@@ -133,6 +133,39 @@ pub fn sign_control_jwt(claims: &serde_json::Value, other_key: bool) -> String {
     .expect("sign")
 }
 
+/// `token` (HS256) with its claim `claim` set to `value` and signed again
+/// with `secret`: a token the instance would mint but for one claim.
+pub fn resign_hs256(token: &str, secret: &[u8], claim: &str, value: serde_json::Value) -> String {
+    use base64::Engine;
+    let payload = token.split('.').nth(1).expect("a compact JWT");
+    let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(payload)
+        .expect("base64url payload");
+    let mut claims: serde_json::Value = serde_json::from_slice(&bytes).expect("JSON claims");
+    claims[claim] = value;
+    jsonwebtoken::encode(
+        &jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256),
+        &claims,
+        &jsonwebtoken::EncodingKey::from_secret(secret),
+    )
+    .expect("sign")
+}
+
+/// The values of `exp` and `nbf` that are not a number (CVE-2026-25537:
+/// before jsonwebtoken 10.3 they skipped the time checks), each with the
+/// claim it goes in: an expired time and a future one written as strings,
+/// and other JSON types.
+pub fn non_numeric_times() -> Vec<(&'static str, serde_json::Value)> {
+    let now = chrono::Utc::now().timestamp();
+    vec![
+        ("exp", serde_json::json!((now - 3600).to_string())),
+        ("exp", serde_json::json!("9999999999")),
+        ("exp", serde_json::json!(true)),
+        ("nbf", serde_json::json!((now + 3600).to_string())),
+        ("nbf", serde_json::json!({"at": now + 3600})),
+    ]
+}
+
 /// A valid control JWT for `test-instance` with `scope` (None: no claim),
 /// expiring in 10 minutes.
 pub fn control_jwt(scope: Option<&str>) -> String {

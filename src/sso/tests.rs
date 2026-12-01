@@ -517,6 +517,24 @@ async fn every_id_token_check_refuses() {
                 sign_rs256(&c)
             }),
         ),
+        // CVE-2026-25537: a non-numeric exp or nbf skipped the time checks
+        // before jsonwebtoken 10.3.
+        (
+            "an expiry that is a string",
+            Box::new(|iss: &str, n: &str| {
+                let mut c = base_claims(iss, n);
+                c["exp"] = json!((now() - 600).to_string());
+                sign_rs256(&c)
+            }),
+        ),
+        (
+            "a not-before that is a string",
+            Box::new(|iss: &str, n: &str| {
+                let mut c = base_claims(iss, n);
+                c["nbf"] = json!((now() + 3600).to_string());
+                sign_rs256(&c)
+            }),
+        ),
         (
             "another nonce",
             Box::new(|iss: &str, _n: &str| sign_rs256(&base_claims(iss, "replayed"))),

@@ -82,6 +82,7 @@ fn describe_jwt_error(e: &jsonwebtoken::errors::Error) -> String {
         ErrorKind::InvalidIssuer => "issuer mismatch".into(),
         ErrorKind::InvalidAudience => "audience mismatch".into(),
         ErrorKind::MissingRequiredClaim(c) => format!("missing required claim {c}"),
+        ErrorKind::InvalidClaimFormat(c) => format!("invalid claim {c}"),
         ErrorKind::InvalidAlgorithm => "algorithm mismatch".into(),
         _ => format!("invalid token ({e})"),
     }
@@ -324,6 +325,32 @@ mod tests {
             .unwrap_or_default();
         let no_exp = jwt.sign_hs256(&no_exp).expect("sign");
         assert!(jwt.verify(&no_exp, &opts).is_err());
+    }
+
+    /// CVE-2026-25537: before jsonwebtoken 10.3 a non-numeric `exp` or
+    /// `nbf` skipped the time checks, so an expired or not yet valid token
+    /// with its time written as a string was accepted.
+    #[test]
+    fn verify_rejects_a_non_numeric_exp_or_nbf() {
+        let jwt = JwtState::shared_for_tests();
+        let opts = VerifyOptions::default();
+        for (claim, value) in crate::test_support::non_numeric_times() {
+            let extra = serde_json::json!({ claim: value });
+            let hs = jwt.sign_hs256(&claims(extra.clone())).expect("sign");
+            let err = jwt.verify(&hs, &opts).unwrap_err();
+            match (claim, &value) {
+                // `exp` is required, and one that is not a number is missing.
+                ("exp", _) => assert_eq!(err, "missing required claim exp", "{extra}"),
+                (_, serde_json::Value::String(_)) => {
+                    assert_eq!(err, "invalid claim nbf", "{extra}")
+                }
+                // An object stops the claims' parsing: the token is invalid.
+                _ => assert!(err.starts_with("invalid token"), "{extra}: {err}"),
+            }
+            let rs = jwt.sign_rs256(&claims(extra.clone()), "JWT").expect("sign");
+            assert!(jwt.verify(&rs, &opts).is_err(), "{extra}");
+            assert!(jwt.verify_rs256(&rs).is_err(), "{extra}");
+        }
     }
 
     #[test]

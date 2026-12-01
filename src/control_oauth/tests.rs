@@ -1098,3 +1098,25 @@ async fn an_sso_users_oauth_tokens_need_a_recent_sso_sign_in() {
         .expect("signed in again");
     assert!(verify(refresh, &resource, "refresh", &config).is_ok());
 }
+
+/// CVE-2026-25537: a token whose `exp` or `nbf` is not a number is refused
+/// (before jsonwebtoken 10.3 it skipped the time checks).
+#[test]
+fn a_token_whose_exp_or_nbf_is_not_a_number_is_refused() {
+    let config = token_config();
+    let resource = format!("{BASE}{MANAGE_PATH}");
+    let tokens = issue("client-1", &["read"], &resource, BASE, None, &config)
+        .ok()
+        .expect("issued");
+    let access = tokens["access_token"].as_str().expect("access token");
+    assert!(verify(access, &resource, "access", &config).is_ok());
+    let secret = config.control_oauth_key.jwt_secret();
+    for (claim, value) in crate::test_support::non_numeric_times() {
+        let bad = crate::test_support::resign_hs256(access, &secret, claim, value.clone());
+        assert_eq!(
+            verify(&bad, &resource, "access", &config).unwrap_err(),
+            "malformed",
+            "{claim}: {value}"
+        );
+    }
+}

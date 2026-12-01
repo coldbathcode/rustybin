@@ -1243,6 +1243,7 @@ pub fn verify_resolved(
 ) -> Result<(Value, crate::rbac::Resolved), JwtError> {
     let mut validation = Validation::new(Algorithm::HS256);
     validation.leeway = LEEWAY_SECS;
+    validation.validate_nbf = true;
     validation.set_audience(&[config.control_jwt_audience.as_str()]);
     validation.required_spec_claims =
         std::collections::HashSet::from(["exp".to_string(), "aud".to_string()]);

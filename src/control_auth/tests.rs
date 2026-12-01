@@ -422,6 +422,25 @@ async fn jwt_refusals() {
             ),
             "not_yet_valid",
         ),
+        // CVE-2026-25537: a non-numeric exp or nbf skipped the time checks
+        // before jsonwebtoken 10.3.
+        (
+            "exp as a string",
+            sign_control_jwt(
+                &json!({"aud": "test-instance", "exp": (now - 120).to_string()}),
+                false,
+            ),
+            // `exp` is required, and one that is not a number is missing.
+            "missing_claim",
+        ),
+        (
+            "nbf as a string",
+            sign_control_jwt(
+                &json!({"aud": "test-instance", "exp": now + 600, "nbf": (now + 300).to_string()}),
+                false,
+            ),
+            "malformed",
+        ),
         ("garbage", "a.b.c".to_string(), "malformed"),
         ("not a jwt", "admin-wrong".to_string(), "invalid_token"),
     ];

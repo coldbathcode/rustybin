@@ -97,6 +97,7 @@ pub fn verify(token: &str, config: &Config) -> Result<(Value, Resolved), JwtErro
     }
     let mut validation = Validation::new(Algorithm::HS256);
     validation.leeway = LEEWAY_SECS;
+    validation.validate_nbf = true;
     validation.set_audience(&[config.control_jwt_audience.as_str()]);
     validation.required_spec_claims =
         std::collections::HashSet::from(["exp".to_string(), "aud".to_string()]);
@@ -368,4 +369,33 @@ pub(super) async fn session_handler(State(state): State<AppState>, headers: Head
         None => json!({ "signed_in": false, "reader": false, "signin": signin }),
     };
     no_store(Json(body).into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::{non_numeric_times, resign_hs256, test_state_with};
+
+    /// CVE-2026-25537: a portal session whose `exp` or `nbf` is not a
+    /// number is refused (before jsonwebtoken 10.3 it skipped the time
+    /// checks).
+    #[test]
+    fn a_session_whose_exp_or_nbf_is_not_a_number_is_refused() {
+        let mut c = Config::for_tests();
+        c.control_auth = crate::control_auth::ControlAuth::Password;
+        let state = test_state_with(c);
+        let config = &state.config;
+        let user = config.users.first_admin().expect("user one");
+        let (token, _) = mint(config, &user).expect("minted");
+        assert!(verify(&token, config).is_ok());
+        let secret = config.control_oauth_key.portal_secret();
+        for (claim, value) in non_numeric_times() {
+            let bad = resign_hs256(&token, &secret, claim, value.clone());
+            assert_eq!(
+                verify(&bad, config).unwrap_err(),
+                JwtError::Malformed,
+                "{claim}: {value}"
+            );
+        }
+    }
 }
