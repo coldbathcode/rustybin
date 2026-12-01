@@ -17,6 +17,8 @@ and four fixes. Nothing to do when upgrading.
   tokens and the OAuth tokens now also check `nbf` when one is present (the instance never sets
   it). The crypto backend is `aws-lc-rs`, which TLS already uses, so `ring` is no longer needed
   for tokens.
+- `url` 2.5.8 is replaced by 2.5.9 (RUSTSEC-2026-0592: a stack overflow in `Url::origin()` on
+  nested `blob:` URLs).
 
 **New**:
 
