@@ -1105,9 +1105,9 @@ async fn an_sso_users_oauth_tokens_need_a_recent_sso_sign_in() {
 fn a_token_whose_exp_or_nbf_is_not_a_number_is_refused() {
     let config = token_config();
     let resource = format!("{BASE}{MANAGE_PATH}");
-    let tokens = issue("client-1", &["read"], &resource, BASE, None, &config)
-        .ok()
-        .expect("issued");
+    let Ok(tokens) = issue("client-1", &["read"], &resource, BASE, None, &config) else {
+        panic!("issued");
+    };
     let access = tokens["access_token"].as_str().expect("access token");
     assert!(verify(access, &resource, "access", &config).is_ok());
     let secret = config.control_oauth_key.jwt_secret();
