@@ -13,7 +13,9 @@ release and opens to visitors on the owner's word.
 
 ## Recently built
 
-- Follow-ups to 0.7.0 ([unreleased](changelog.md#unreleased), built 2026-11-13): an already open
+- Follow-ups to 0.7.0 and a security fix
+  ([0.7.1, unreleased](changelog.md#071-unreleased-follow-ups-and-a-security-fix), built
+  2026-11-13 and 2026-12-01): jsonwebtoken 10 for CVE-2026-25537, an already open
   pull request found, Gitea and Forgejo as a git host, two diagnostics checks, the inspector's
   client document at a second address, a Postman environment file for an import, event APIs on
   the dev portal, and gateway scenario judgements that one failed call cannot pass.
