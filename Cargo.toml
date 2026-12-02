@@ -58,7 +58,7 @@ async-graphql = "=7.0.17"
 serde_yaml = { package = "serde_norway", version = "0.9.42" }
 hmac = "0.12"
 sha2 = "0.10"
-sha1 = "0.10"
+sha1 = "0.11"
 async-graphql-axum = "=7.0.17"
 tonic = "0.13"
 tonic-health = "0.13"
