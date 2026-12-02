@@ -842,7 +842,7 @@ fn a_remote_user_name_cannot_be_an_ssh_option() {
 // ── The webhook ─────────────────────────────────────────────────────
 
 fn sign(secret: &str, body: &[u8]) -> String {
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     let mut mac = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).expect("key");
     mac.update(body);
     let hex: String = mac

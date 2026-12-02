@@ -334,7 +334,7 @@ async fn history(State(state): State<AppState>) -> Response {
 /// Did the caller hold the secret? `X-Hub-Signature-256: sha256=<hex>` over
 /// the body (GitHub, Gitea, Forgejo, Bitbucket), or `X-Gitlab-Token`.
 fn signed(secret: &str, headers: &HeaderMap, body: &[u8]) -> bool {
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
     if let Some(given) = header("x-hub-signature-256") {
         let Ok(mut mac) = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()) else {
