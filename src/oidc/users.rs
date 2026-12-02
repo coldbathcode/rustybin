@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 use base64::engine::general_purpose::STANDARD_NO_PAD;
 use base64::Engine;
 use hmac::{Hmac, Mac};
-use rand::RngCore;
+use rand::Rng;
 use serde_json::Value;
 use sha2::Sha256;
 
@@ -51,7 +51,7 @@ impl PasswordHash {
     /// A new hash of `password` with a random salt.
     pub fn new(password: &str, iterations: u32) -> Self {
         let mut salt = vec![0u8; SALT_BYTES];
-        rand::thread_rng().fill_bytes(&mut salt);
+        rand::rng().fill_bytes(&mut salt);
         let hash = pbkdf2_sha256(password.as_bytes(), &salt, iterations);
         Self {
             iterations,

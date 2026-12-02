@@ -49,7 +49,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
-use rand::RngCore;
+use rand::Rng;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -304,7 +304,7 @@ pub fn specs() -> Vec<Spec> {
 /// Hash a password (argon2id, the crate's defaults, a random salt).
 pub fn hash_password(plain: &str) -> Result<String, String> {
     let mut salt = [0u8; 16];
-    rand::thread_rng().fill_bytes(&mut salt);
+    rand::rng().fill_bytes(&mut salt);
     let salt = SaltString::encode_b64(&salt).map_err(|e| e.to_string())?;
     Argon2::default()
         .hash_password(plain.as_bytes(), &salt)
@@ -1145,7 +1145,7 @@ fn rfc3339(ts: i64) -> String {
 
 fn random_id() -> String {
     let mut b = [0u8; 16];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 

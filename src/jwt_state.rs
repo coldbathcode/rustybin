@@ -209,7 +209,7 @@ impl JwtState {
         let hs256_secret = HS256_DEMO_SECRET.to_string();
 
         // Generate RS256 key pair
-        let mut rng = rand::thread_rng();
+        let mut rng = rsa::rand_core::OsRng;
         let private_key =
             RsaPrivateKey::new(&mut rng, 2048).expect("failed to generate RSA private key");
         let public_key = private_key.to_public_key();

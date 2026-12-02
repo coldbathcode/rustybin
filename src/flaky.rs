@@ -20,7 +20,7 @@ use axum::{
     routing::{any, get, post},
     Router,
 };
-use rand::Rng;
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -341,7 +341,7 @@ async fn flaky_rate_handler(
     let route = format!("rate:{fail_rate}");
     let count = state.next_from(address(ip).as_deref(), &session, &route);
     // Unbiased roll in 0..100.
-    let ok = rand::thread_rng().gen_range(0..100u8) >= fail_rate;
+    let ok = rand::rng().random_range(0..100u8) >= fail_rate;
     let message = if ok {
         "Request succeeded".to_string()
     } else {

@@ -37,7 +37,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use base64::Engine;
 use hmac::{Hmac, Mac};
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
-use rand::RngCore;
+use rand::Rng;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -162,7 +162,7 @@ impl OAuthKey {
             }
         }
         let mut bytes = [0u8; 32];
-        rand::thread_rng().fill_bytes(&mut bytes);
+        rand::rng().fill_bytes(&mut bytes);
         Self {
             bytes,
             source: KeySource::Random,
@@ -389,7 +389,7 @@ fn now() -> i64 {
 
 fn random_id() -> String {
     let mut b = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     B64.encode(b)
 }
 

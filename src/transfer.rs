@@ -22,7 +22,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
 use axum::{Json, Router};
 use base64::Engine;
-use rand::{RngCore, SeedableRng};
+use rand::{Rng, SeedableRng};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -89,7 +89,7 @@ fn mark_capped(resp: &mut Response, capped: bool, cap: usize) {
 fn rng(seed: Option<u64>) -> rand::rngs::StdRng {
     match seed {
         Some(s) => rand::rngs::StdRng::seed_from_u64(s),
-        None => rand::rngs::StdRng::from_entropy(),
+        None => rand::rngs::StdRng::from_rng(&mut rand::rng()),
     }
 }
 

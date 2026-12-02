@@ -461,8 +461,8 @@ pub fn parse_rate(value: &str) -> Option<u8> {
 
 /// Decide whether a fault with `percent` probability fires.
 pub fn roll(percent: u8) -> bool {
-    use rand::Rng;
-    percent >= 100 || (percent > 0 && rand::thread_rng().gen_range(0..100u8) < percent)
+    use rand::RngExt;
+    percent >= 100 || (percent > 0 && rand::rng().random_range(0..100u8) < percent)
 }
 
 /// Streaming pace.

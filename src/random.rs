@@ -5,7 +5,7 @@ use axum::{
     routing::get,
     Router,
 };
-use rand::Rng;
+use rand::RngExt;
 use serde::Serialize;
 use uuid::Uuid;
 
@@ -85,12 +85,12 @@ async fn guuid_handler(headers: HeaderMap) -> Response {
 }
 
 async fn random_all_handler(headers: HeaderMap) -> Response {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     negotiate(
         &headers,
         &RandomAllResponse {
-            int: rng.gen_range(-32000..=32000),
-            uint: rng.gen_range(0..=65535),
+            int: rng.random_range(-32000..=32000),
+            uint: rng.random_range(0..=65535),
             uuid: Uuid::new_v4().to_string(),
             guuid: format!("{{{}}}", Uuid::new_v4()),
             lorem_ipsum: LOREM_PARAGRAPHS[0].to_string(),
@@ -99,11 +99,11 @@ async fn random_all_handler(headers: HeaderMap) -> Response {
 }
 
 async fn random_int_handler(headers: HeaderMap) -> Response {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     negotiate(
         &headers,
         &IntValueResponse {
-            value: rng.gen_range(-32000..=32000),
+            value: rng.random_range(-32000..=32000),
         },
     )
 }
@@ -133,21 +133,21 @@ async fn random_int_range_handler(
         );
     }
 
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     negotiate(
         &headers,
         &IntValueResponse {
-            value: rng.gen_range(lower..=upper),
+            value: rng.random_range(lower..=upper),
         },
     )
 }
 
 async fn random_uint_handler(headers: HeaderMap) -> Response {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     negotiate(
         &headers,
         &UintValueResponse {
-            value: rng.gen_range(0..=65535),
+            value: rng.random_range(0..=65535),
         },
     )
 }

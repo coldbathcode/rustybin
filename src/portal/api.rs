@@ -885,9 +885,9 @@ fn check_closable(state: &AppState, id: &ItemId) -> Result<(), ServiceError> {
 
 /// A credential nobody can guess: 32 hexadecimal characters.
 fn random_secret(prefix: &str) -> String {
-    use rand::RngCore;
+    use rand::Rng;
     let mut b = [0u8; 16];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
     format!("{prefix}{hex}")
 }

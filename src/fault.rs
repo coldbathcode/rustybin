@@ -14,7 +14,7 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use rand::Rng;
+use rand::RngExt;
 use serde_json::json;
 use std::sync::Arc;
 use std::time::Duration;
@@ -78,7 +78,7 @@ pub async fn inject(State(config): State<Arc<Config>>, req: Request, next: Next)
     let fail = fail.filter(|_| !req.uri().path().starts_with("/ai/"));
     if let Some(spec) = fail {
         let hit = spec.percent >= 100
-            || (spec.percent > 0 && rand::thread_rng().gen_range(0..100u8) < spec.percent);
+            || (spec.percent > 0 && rand::rng().random_range(0..100u8) < spec.percent);
         if hit {
             let mut resp = (
                 spec.status,

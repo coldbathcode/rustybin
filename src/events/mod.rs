@@ -29,7 +29,7 @@ use std::time::{Duration, Instant};
 use axum::http::StatusCode;
 use axum::routing::{any, delete, get, post};
 use axum::Router;
-use rand::RngCore;
+use rand::Rng;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio::sync::broadcast;
@@ -230,7 +230,7 @@ fn now_text() -> String {
 
 fn random_hex(bytes: usize) -> String {
     let mut b = vec![0u8; bytes];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 

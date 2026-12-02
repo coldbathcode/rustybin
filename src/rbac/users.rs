@@ -47,7 +47,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 use std::time::Duration;
 
-use rand::RngCore;
+use rand::Rng;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -341,7 +341,7 @@ pub(crate) fn rfc3339(ts: i64) -> String {
 pub fn new_invitation_token() -> String {
     use base64::Engine;
     let mut b = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     format!(
         "{INVITATION_PREFIX}{}",
         base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(b)
@@ -551,7 +551,7 @@ fn now_rfc3339(clock: &dyn Clock) -> String {
 /// A fresh user id: `usr_` plus 16 random hex.
 pub fn new_id() -> String {
     let mut b = [0u8; 8];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
     format!("usr_{hex}")
 }

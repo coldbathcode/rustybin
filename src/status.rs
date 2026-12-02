@@ -16,7 +16,7 @@ use axum::{
     routing::any,
     Router,
 };
-use rand::distributions::{Distribution, WeightedIndex};
+use rand::distr::{weighted::WeightedIndex, Distribution};
 use serde::Serialize;
 
 use crate::catalog::{category, Endpoint, Example};
@@ -91,7 +91,7 @@ fn choose(choices: &[(u16, f64)]) -> Result<u16, String> {
     }
     let dist = WeightedIndex::new(choices.iter().map(|(_, w)| *w))
         .map_err(|_| "at least one weight must be greater than zero".to_string())?;
-    Ok(choices[dist.sample(&mut rand::thread_rng())].0)
+    Ok(choices[dist.sample(&mut rand::rng())].0)
 }
 
 async fn status_handler(Path(spec): Path<String>, headers: HeaderMap) -> Response {

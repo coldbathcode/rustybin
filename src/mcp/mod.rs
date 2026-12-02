@@ -42,7 +42,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
-use rand::RngCore;
+use rand::Rng;
 use serde_json::{json, Value};
 
 use crate::catalog::{category, Endpoint, Example};
@@ -355,7 +355,7 @@ impl Shared {
 
     fn with_profiles(cfg: McpConfig, all: Vec<Profile>) -> Self {
         let mut state_key = [0u8; 32];
-        rand::thread_rng().fill_bytes(&mut state_key);
+        rand::rng().fill_bytes(&mut state_key);
         let mut profiles = HashMap::new();
         let mut list_cache = HashMap::new();
         for p in all {

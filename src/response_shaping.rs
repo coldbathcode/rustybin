@@ -8,7 +8,7 @@ use axum::{
     Router,
 };
 use chrono::{DateTime, NaiveDateTime, SubsecRound, Utc};
-use rand::Rng;
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
@@ -118,7 +118,7 @@ async fn delay_handler(
     };
 
     let actual = if query.jitter == Some(true) {
-        apply_jitter(requested, max, rand::thread_rng().gen_range(0.8..=1.2))
+        apply_jitter(requested, max, rand::rng().random_range(0.8..=1.2))
     } else {
         requested
     };

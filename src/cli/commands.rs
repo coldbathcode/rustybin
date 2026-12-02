@@ -1079,9 +1079,9 @@ async fn sso_login(ctx: &mut Ctx, url: &str) -> Result<(String, Option<String>, 
         .port();
     let random = || {
         use base64::Engine;
-        use rand::RngCore;
+        use rand::Rng;
         let mut b = [0u8; 32];
-        rand::thread_rng().fill_bytes(&mut b);
+        rand::rng().fill_bytes(&mut b);
         base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(b)
     };
     // The listener answers only the callback that carries this value (the

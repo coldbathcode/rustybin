@@ -9,7 +9,7 @@
 //! creation rate windows. Time comes from the injectable [`Clock`].
 
 use chrono::{DateTime, Duration as TimeDelta, NaiveDate, Utc};
-use rand::RngCore;
+use rand::Rng;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -100,14 +100,14 @@ fn base32(bytes: &[u8], chars: usize) -> String {
 /// A new manage token: `rbm_` and 160 random bits in base32.
 pub fn new_token() -> String {
     let mut bytes = [0u8; 20];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     format!("{TOKEN_PREFIX}{}", base32(&bytes, 32))
 }
 
 /// Six random base32 characters (30 bits) for a visitor mock name.
 pub fn name_suffix() -> String {
     let mut bytes = [0u8; 4];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     base32(&bytes, 6)
 }
 
@@ -318,7 +318,7 @@ impl Visits {
     pub fn new(cfg: SelfServiceConfig, clock: Arc<dyn Clock>, leads: Arc<Leads>) -> Self {
         let salt = cfg.leads_salt.clone().unwrap_or_else(|| {
             let mut bytes = [0u8; 16];
-            rand::thread_rng().fill_bytes(&mut bytes);
+            rand::rng().fill_bytes(&mut bytes);
             base32(&bytes, 26)
         });
         Self {

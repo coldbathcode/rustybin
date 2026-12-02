@@ -1519,7 +1519,7 @@ async fn client_document_judge(
     let client_id = clientdoc::client_id(&spec.base_url);
     let redirect_uri = clientdoc::redirect_uri(&spec.base_url);
     let mut random = [0u8; 48];
-    rand::RngCore::fill_bytes(&mut rand::thread_rng(), &mut random);
+    rand::Rng::fill_bytes(&mut rand::rng(), &mut random);
     let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
     let verifier = base64::Engine::encode(&b64, &random[..32]);
     let state_param = base64::Engine::encode(&b64, &random[32..]);

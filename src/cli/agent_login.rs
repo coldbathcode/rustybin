@@ -39,9 +39,9 @@ const AUTHORIZE: &str = "/_rustybin/oauth/authorize";
 const TOKEN: &str = "/_rustybin/oauth/token";
 
 fn random() -> String {
-    use rand::RngCore;
+    use rand::Rng;
     let mut b = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     B64.encode(b)
 }
 

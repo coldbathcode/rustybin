@@ -41,7 +41,7 @@ use axum::{Json, Router};
 use base64::Engine;
 use chacha20poly1305::aead::{Aead, KeyInit};
 use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
-use rand::RngCore;
+use rand::Rng;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use zeroize::Zeroizing;
@@ -539,7 +539,7 @@ pub fn decode_key(raw: &str) -> Result<[u8; 32], String> {
 
 fn random_key() -> [u8; 32] {
     let mut key = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut key);
+    rand::rng().fill_bytes(&mut key);
     key
 }
 
@@ -654,7 +654,7 @@ impl Secrets {
     pub fn seal(&self, plain: &[u8]) -> Result<Sealed, String> {
         let cipher = ChaCha20Poly1305::new(Key::from_slice(&*self.key));
         let mut nonce = [0u8; 12];
-        rand::thread_rng().fill_bytes(&mut nonce);
+        rand::rng().fill_bytes(&mut nonce);
         let ciphertext = cipher
             .encrypt(Nonce::from_slice(&nonce), plain)
             .map_err(|_| "sealing failed".to_string())?;
