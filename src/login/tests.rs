@@ -1333,3 +1333,28 @@ fn concurrent_revocations_all_reach_the_file() {
         }
     }
 }
+
+/// CVE-2026-25537: a sign-in token whose `exp` or `nbf` is not a number is
+/// refused (before jsonwebtoken 10.3 it skipped the time checks).
+#[test]
+fn a_sign_in_token_whose_exp_or_nbf_is_not_a_number_is_refused() {
+    let state = test_state_with(password_config());
+    let config = &state.config;
+    let user = config.users.first_admin().expect("user one");
+    let (token, _) = mint(config, &user).expect("minted");
+    assert!(verify(&token, config).is_ok());
+    let secret = config.control_oauth_key.console_secret();
+    for (claim, value) in crate::test_support::non_numeric_times() {
+        let bad = crate::test_support::resign_hs256(&token, &secret, claim, value.clone());
+        // `exp` is required, and one that is not a number is missing.
+        let reason = match claim {
+            "exp" => JwtError::MissingClaim,
+            _ => JwtError::Malformed,
+        };
+        assert_eq!(
+            verify(&bad, config).unwrap_err(),
+            reason,
+            "{claim}: {value}"
+        );
+    }
+}

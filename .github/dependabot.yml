@@ -1,0 +1,37 @@
+# Update pull requests for the crate's dependencies, the workflows' actions
+# and the container image's base images. Each ecosystem's updates come in
+# one grouped pull request a week; security updates come as they are found.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      cargo-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The builder image is the MSRV (`rust-version` in Cargo.toml and the
+      # CI msrv job): it moves with them, by hand, never on its own.
+      - dependency-name: rust
+    groups:
+      docker:
+        patterns: ["*"]

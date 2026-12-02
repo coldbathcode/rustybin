@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (unreleased): follow-ups and a security fix
 
-Built on 2026-11-13 after 0.7.0 and not released yet: follow-ups the 0.7.0 builds named, and four
-fixes. Nothing to do when upgrading.
+Not released yet: the version and the tag come when the owner tags it. A security fix (built
+2026-12-01), and what was built on 2026-11-13 after 0.7.0: follow-ups the 0.7.0 builds named,
+and four fixes. Nothing to do when upgrading.
+
+**Security**:
+
+- jsonwebtoken 9.3.1 is replaced by 10.4 (CVE-2026-25537: a token whose `exp` or `nbf` was not
+  a number, such as a string, skipped the time checks, so an expired or not yet valid token
+  could be accepted). It reached every verifier of a JWT: control-plane JWTs, console and portal
+  sign-in tokens, the management MCP server's OAuth tokens, single sign-on ID tokens and the
+  mocked security of the data plane. Such a token is now refused: an `exp` that is not a number
+  counts as missing, an `nbf` that is not a number is malformed. The console and portal sign-in
+  tokens and the OAuth tokens now also check `nbf` when one is present (the instance never sets
+  it). The crypto backend is `aws-lc-rs`, which TLS already uses, so `ring` is no longer needed
+  for tokens.
 
 **New**:
 

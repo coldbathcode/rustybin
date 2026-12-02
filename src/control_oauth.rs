@@ -499,6 +499,7 @@ fn verify(
 ) -> Result<(Value, Option<String>), &'static str> {
     let mut validation = Validation::new(Algorithm::HS256);
     validation.leeway = LEEWAY_SECS;
+    validation.validate_nbf = true;
     validation.set_audience(&[audience]);
     validation.required_spec_claims =
         std::collections::HashSet::from(["exp".to_string(), "aud".to_string()]);
