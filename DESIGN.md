@@ -1,4 +1,4 @@
-# Rustybin (open-source core) — Design Specification (v2)
+# Rustybin (open-source core) -- Design Specification (v2)
 
 Companion to `BRAND.md`. Direction: **Field Guide v2**. Repository: `coldbathcode/rustybin`.
 
@@ -16,7 +16,7 @@ Companion to `BRAND.md`. Direction: **Field Guide v2**. Repository: `coldbathcod
 Use these names in `ui/styles.css`. They match the existing console token names so components keep working; only values change.
 
 ```css
-/* Field Guide tokens — light */
+/* Field Guide tokens -- light */
 :root {
   color-scheme: light;
   --bg: #FAF7F0;
@@ -64,7 +64,7 @@ Use these names in `ui/styles.css`. They match the existing console token names 
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Field Guide tokens — dark */
+/* Field Guide tokens -- dark */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;

@@ -1,6 +1,6 @@
-# Rustybin — Brand Guidelines (v2)
+# Rustybin -- Brand Guidelines (v2)
 
-Status: v2 final iteration, ready for a pull request. Direction: **A — Field Guide** (evolve the docs theme and the rust logo; replace the grey and blue console look).
+Status: v2 final iteration, ready for a pull request. Direction: **A -- Field Guide** (evolve the docs theme and the rust logo; replace the grey and blue console look).
 Applies to both repositories:
 - `coldbathcode/rustybin` (public, Rust single binary): web console `ui/`, landing page `src/landing.rs`, mdBook docs `docs/` published at docs.rustybin.dev.
 - `coldbathcode/rustybin-platform` (private, Rustybin Cloud): SvelteKit site `web/site`, customer portal `web/customer`, admin portal `web/admin`, shared `web/ui-kit`, and n8n email templates in `orchestrator/email-templates/`.
@@ -118,7 +118,7 @@ Scale: display 40/32/24, body 15 (console) or 17 (docs and site), small 13, labe
 - Specimen plates: labelled diagrams of request paths, protocol cards, annotated traffic captures.
 - Icons: fine line icons, 1.5px stroke, slightly engraved feel, 20 or 24px grid.
 - Code samples are first-class imagery: set on card background with a rust left rule for the active example.
-- Motion: annotations draw in like pencil lines, 160–200ms. No glows, no gradients.
+- Motion: annotations draw in like pencil lines, 160-200ms. No glows, no gradients.
 
 ## 9. Acceptance criteria
 
