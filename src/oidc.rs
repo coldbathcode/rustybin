@@ -1252,27 +1252,22 @@ fn html(status: StatusCode, body: String) -> Response {
     h.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
     h.insert(
         header::CONTENT_SECURITY_POLICY,
-        HeaderValue::from_static(
-            "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
-        ),
+        HeaderValue::from_static(crate::page::small_page_csp!("; frame-ancestors 'none'")),
     );
     resp
 }
 
-const PAGE_STYLE: &str = "body{font-family:system-ui,sans-serif;max-width:420px;margin:60px auto;padding:0 16px;color:#1d1d1f;background:#fff}\
-input{display:block;width:100%;margin:6px 0 12px;padding:8px;box-sizing:border-box}\
-button{padding:10px 20px;margin:8px 8px 0 0;cursor:pointer}\
-.err{color:#b00020}.meta{color:#555;font-size:14px}code{background:#f2f2f2;padding:1px 4px}\
-@media (prefers-color-scheme:dark){body{background:#151515;color:#eee}.meta{color:#aaa}code{background:#2a2a2a}}";
+/// Where the console's files (fonts, icon) are, seen from `/oauth/authorize`.
+const UI: Option<&str> = Some("../ui/");
 
 fn error_page(status: StatusCode, message: &str) -> Response {
     html(
         status,
-        format!(
-            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Authorization error</title>\
-             <style>{PAGE_STYLE}</style></head><body><h2>Authorization error</h2>\
-             <p class=\"err\">{}</p></body></html>",
-            html_escape(message)
+        crate::page::small(
+            UI,
+            "Authorization error",
+            "Authorization error",
+            &format!("<p class=\"err\">{}</p>", html_escape(message)),
         ),
     )
 }
@@ -1307,7 +1302,7 @@ fn login_page(req: &AuthzRequest, error: Option<&str>, username: &str) -> Respon
         field("resource", r);
     }
     let error_html = error
-        .map(|m| format!("<p class=\"err\">{}</p>", e(m)))
+        .map(|m| format!("<p class=\"err\" role=\"alert\">{}</p>", e(m)))
         .unwrap_or_default();
     let status = if error.is_some() {
         StatusCode::UNAUTHORIZED
@@ -1316,22 +1311,17 @@ fn login_page(req: &AuthzRequest, error: Option<&str>, username: &str) -> Respon
     };
     html(
         status,
-        format!(
-            "<!DOCTYPE html><html><head><meta charset=\"utf-8\">\
-             <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-             <title>Rustybin login</title><style>{PAGE_STYLE}</style></head><body>\
-             <h2>Rustybin OIDC Login</h2>\
-             <p class=\"meta\">Client <code>{client}</code> ({name}) asks for <code>{scope}</code>.</p>\
+        crate::page::small(UI, "Rustybin login", "Rustybin OIDC Login", &format!(
+            "<p class=\"meta\">Client <code>{client}</code> ({name}) asks for <code>{scope}</code>.</p>\
              {error_html}\
              <form method=\"POST\" action=\"authorize\">\
-             <label>Username</label><input name=\"username\" value=\"{username}\" autocomplete=\"username\">\
-             <label>Password</label><input name=\"password\" type=\"password\" autocomplete=\"current-password\">\
+             <label for=\"username\">Username</label><input id=\"username\" name=\"username\" value=\"{username}\" autocomplete=\"username\">\
+             <label for=\"password\">Password</label><input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"current-password\">\
              {hidden}\
-             <button type=\"submit\" name=\"action\" value=\"approve\">Authorize</button>\
-             <button type=\"submit\" name=\"action\" value=\"deny\">Deny</button>\
+             <div class=\"actions\"><button class=\"primary\" type=\"submit\" name=\"action\" value=\"approve\">Authorize</button>\
+             <button type=\"submit\" name=\"action\" value=\"deny\">Deny</button></div>\
              </form>\
-             {demo_hint}\
-             </body></html>",
+             {demo_hint}",
             client = e(&req.client.client_id),
             name = e(&req.client.name),
             scope = e(&req.scope),
@@ -1342,7 +1332,7 @@ fn login_page(req: &AuthzRequest, error: Option<&str>, username: &str) -> Respon
             } else {
                 ""
             },
-        ),
+        )),
     )
 }
 
@@ -1435,17 +1425,18 @@ fn send_back(
         .unwrap_or_default();
     let mut resp = html(
         StatusCode::OK,
-        format!(
-            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Continue to the application</title>\
-             <meta name=\"referrer\" content=\"no-referrer\">\
-             <style>{PAGE_STYLE}</style></head><body><h2>Continue to the application</h2>\
-             <p>The demo sign-in is done. This is a public demo instance, so it does not send you to \
+        crate::page::small(UI, "Continue to the application", "Continue to the application", &format!(
+            "<p>The demo sign-in is done. This is a public demo instance, so it does not send you to \
              other sites on its own: continue only if you expected <strong>{}</strong>.</p>\
-             <p><a href=\"{}\" rel=\"noreferrer\">Continue to {}</a></p></body></html>",
+             <p><a href=\"{}\" rel=\"noreferrer\">Continue to {}</a></p>",
             html_escape(&origin),
             html_escape(href),
             html_escape(&origin)
-        ),
+        )),
+    );
+    resp.headers_mut().insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("no-referrer"),
     );
     resp.headers_mut()
         .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));

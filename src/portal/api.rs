@@ -563,6 +563,7 @@ async fn reference(
     crate::openapi::reference_page(
         &title,
         &crate::mocks::handlers::served_spec(&c, &server, &idp, &s.name),
+        "../../ui/",
     )
 }
 

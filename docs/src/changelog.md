@@ -49,8 +49,12 @@ and four fixes. Nothing to do when upgrading.
   The fonts (Public Sans, Source Serif 4, JetBrains Mono, under the SIL Open Font License) are in
   the program and served from `/ui/fonts/`; nothing loads from another site. Fields and switches
   have a clearer edge, and the load test preview tells its layers apart by dash and legend, not
-  by colour alone. The dev portal shares the stylesheet, so its page and cards change with it;
-  its accent colours do not.
+  by colour alone.
+- The dev portal, the landing page (`/`), the demo identity provider's login page and the small
+  sign-in and error pages have the same look, and so do the API reference (`/docs`, the portal's
+  full reference) and GraphiQL, which still load their program from a CDN. The API reference no
+  longer loads fonts from another site. The portal's default accent, `rust`, is now the console's
+  rust; the other five are unchanged. The routes and what the pages do are the same.
 - Harness import: a variable named like a harness placeholder (`id`, `seq` and the rest) is
   accepted when the caller gives its value, and `notes` says the name was given a fixed value;
   it was refused. Without a given value nothing changes.

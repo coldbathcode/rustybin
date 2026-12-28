@@ -7,9 +7,9 @@ use std::collections::BTreeMap;
 
 use super::UI_ASSETS;
 
-type Tokens = BTreeMap<String, String>;
+pub(crate) type Tokens = BTreeMap<String, String>;
 
-fn asset(path: &str) -> &'static [u8] {
+pub(crate) fn asset(path: &str) -> &'static [u8] {
     UI_ASSETS
         .iter()
         .find(|(p, _)| *p == path)
@@ -23,17 +23,25 @@ fn css() -> &'static str {
 
 /// The custom properties of the first rule that follows `selector`.
 fn block(selector: &str) -> Tokens {
-    let css = css();
+    block_of(css(), selector)
+}
+
+pub(crate) fn block_of(css: &str, selector: &str) -> Tokens {
     let at = css.find(selector).unwrap_or_else(|| panic!("{selector}"));
     let body = &css[at + selector.len()..];
     let body = &body[..body.find('}').expect("a closed block")];
+    declarations(body)
+}
+
+/// The custom properties of a rule's body.
+pub(crate) fn declarations(body: &str) -> Tokens {
     body.split(';')
         .filter_map(|line| line.trim().strip_prefix("--")?.split_once(':'))
         .map(|(name, value)| (name.trim().to_string(), value.trim().to_string()))
         .collect()
 }
 
-fn light() -> Tokens {
+pub(crate) fn light() -> Tokens {
     block("\n:root {")
 }
 
@@ -46,13 +54,13 @@ fn dark_pinned() -> Tokens {
 }
 
 /// The light tokens with the dark ones over them, as the browser resolves them.
-fn dark() -> Tokens {
+pub(crate) fn dark() -> Tokens {
     let mut tokens = light();
     tokens.extend(dark_pinned());
     tokens
 }
 
-fn rgb(hex: &str) -> [f64; 3] {
+pub(crate) fn rgb(hex: &str) -> [f64; 3] {
     let digits = hex.strip_prefix('#').unwrap_or_else(|| panic!("{hex}"));
     assert_eq!(digits.len(), 6, "{hex}");
     [0, 2, 4].map(|i| {
@@ -73,13 +81,13 @@ fn luminance(hex: &str) -> f64 {
     0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-fn contrast(a: &str, b: &str) -> f64 {
+pub(crate) fn contrast(a: &str, b: &str) -> f64 {
     let (a, b) = (luminance(a), luminance(b));
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
 /// The grounds text sits on: the page, cards, the sidebar and table heads.
-const GROUNDS: &[&str] = &["bg", "surface", "surface-2"];
+pub(crate) const GROUNDS: &[&str] = &["bg", "surface", "surface-2"];
 
 /// (foreground, grounds, least contrast): 4.5 for text, 3 for the edge of a
 /// field and for marks, 7 for body text.
@@ -201,11 +209,8 @@ fn neighbouring_chart_series_differ() {
     }
 }
 
-#[test]
-fn colours_are_tokens_and_the_old_palette_is_gone() {
-    let css = css();
-    // After the token blocks no rule names a colour of its own.
-    let rules = &css[css.find("* { box-sizing").expect("the first rule")..];
+/// Fails when a rule names a colour instead of a token.
+pub(crate) fn no_own_colours(rules: &str) {
     for (n, line) in rules.lines().enumerate() {
         let own = line.contains("rgb(")
             || line.contains("rgba(")
@@ -217,16 +222,29 @@ fn colours_are_tokens_and_the_old_palette_is_gone() {
             });
         assert!(!own, "rule line {}: {line}", n + 1);
     }
+}
+
+#[test]
+fn colours_are_tokens_and_the_old_palette_is_gone() {
+    let css = css();
+    // After the token blocks no rule names a colour of its own.
+    no_own_colours(&css[css.find("* { box-sizing").expect("the first rule")..]);
+    for (path, bytes) in UI_ASSETS.iter().filter(|(p, _)| !p.ends_with(".woff2")) {
+        no_old_palette(&format!("ui/{path}"), &String::from_utf8_lossy(bytes));
+    }
+}
+
+/// The old blue and cool greys, of the console and of the landing page.
+pub(crate) fn no_old_palette(name: &str, text: &str) {
     let old = [
         "2858d6", "1f47b3", "e8eefc", "5b8cff", "7aa2ff", "1d2a48", // blue
         "f4f5f7", "eef0f4", "dde1e7", "c5ccd6", "f8f9fb", "f6f7f9", // light greys
         "0e1116", "161a21", "1b2029", "232935", "2c3340", "3a4352", // dark greys
+        "0969da", "4493f8", "1f2328", "f6f8fa", "0d1117", "151b23", // the landing page's
     ];
-    for (path, bytes) in UI_ASSETS.iter().filter(|(p, _)| !p.ends_with(".woff2")) {
-        let text = String::from_utf8_lossy(bytes).to_lowercase();
-        for hex in old {
-            assert!(!text.contains(&format!("#{hex}")), "ui/{path}: #{hex}");
-        }
+    let text = text.to_lowercase();
+    for hex in old {
+        assert!(!text.contains(&format!("#{hex}")), "{name}: #{hex}");
     }
 }
 

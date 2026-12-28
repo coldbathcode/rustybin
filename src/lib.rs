@@ -62,6 +62,7 @@ pub mod oidc;
 pub mod openapi;
 pub mod orchestration;
 pub mod packs;
+pub mod page;
 pub mod portal;
 pub mod random;
 pub mod rbac;

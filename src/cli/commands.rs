@@ -1244,9 +1244,19 @@ pub(crate) async fn loopback_answer(
         }
         let failed = query.split('&').any(|p| p.starts_with("error="));
         let body = if failed {
-            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Rustybin</title></head><body><h1>The sign-in was refused</h1><p>The command line says why. You can close this window.</p></body></html>"
+            crate::page::small(
+                None,
+                "Rustybin",
+                "The sign-in was refused",
+                "<p>The command line says why. You can close this window.</p>",
+            )
         } else {
-            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Rustybin</title></head><body><h1>Signed in</h1><p>The command line has the token. You can close this window.</p></body></html>"
+            crate::page::small(
+                None,
+                "Rustybin",
+                "Signed in",
+                "<p>The command line has the token. You can close this window.</p>",
+            )
         };
         let resp = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",

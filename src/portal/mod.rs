@@ -34,6 +34,8 @@ mod access_tests;
 pub mod api;
 pub mod insights;
 pub mod items;
+#[cfg(test)]
+mod portal_theme;
 pub mod session;
 #[cfg(test)]
 mod tests;

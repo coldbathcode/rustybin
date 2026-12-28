@@ -38,45 +38,47 @@ const EXPORTS: &[(&str, &str)] = &[
     ("HAR", "/export/har.json"),
 ];
 
+/// On top of `page::base_css` (fonts and tokens).
 const STYLE: &str = r#"
-:root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--card:#f6f8fa;--border:#d1d9e0;--accent:#0969da;--accent-fg:#ffffff;--code:#0a3069;
---get:#1a7f37;--post:#0969da;--put:#9a6700;--patch:#8250df;--delete:#cf222e;--any:#59636e}
-@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--card:#151b23;--border:#3d444d;--accent:#4493f8;--accent-fg:#0d1117;--code:#a5d6ff;
---get:#3fb950;--post:#4493f8;--put:#d29922;--patch:#ab7df8;--delete:#f85149;--any:#9198a1}}
+:root{--get:var(--ok);--post:var(--accent);--put:var(--warn);--patch:var(--label);--delete:var(--err);--any:var(--text-3)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-code,.path{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+code,pre,.path,.ver,.m{font-family:var(--mono);font-variant-ligatures:none}code{font-size:.88em}
 .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--border)}
-h1{font-size:2rem;letter-spacing:-.02em}.tag{color:var(--muted)}
-.ver{font:12px ui-monospace,monospace;border:1px solid var(--border);border-radius:999px;padding:2px 10px;color:var(--muted);margin-left:8px;vertical-align:middle}
+.brand{display:flex;align-items:center;gap:14px}.mark{width:44px;height:44px;flex:none}
+h1{font:600 2.2rem/1.15 var(--font-display);letter-spacing:-.01em}.tag{color:var(--text-2)}
+.ver{font-size:12px;letter-spacing:0;font-weight:400;border:1px solid var(--border-strong);border-radius:999px;padding:2px 10px;color:var(--text-2);margin-left:10px;vertical-align:middle}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
-.btn{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:7px 14px;background:var(--card);color:var(--fg);font-weight:500}
-.btn:hover{text-decoration:none;border-color:var(--accent)}
-.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.console{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:20px;padding:18px 20px;border:1px solid var(--accent);border-radius:12px;background:var(--card)}
-.console h2{font-size:1.15rem;margin-bottom:4px}.console p{color:var(--muted);font-size:.92rem;max-width:62ch}
-.btn.big{font-size:1.05rem;padding:11px 22px;border-radius:10px}
-.exports{margin-top:14px;color:var(--muted);font-size:.88rem}.exports a{margin-right:10px}
+.btn{display:inline-block;border:1px solid var(--border-strong);border-radius:3px;padding:7px 14px;color:var(--text);font-weight:550}
+.btn:hover{text-decoration:none;background:var(--surface-3)}
+.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.console{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:20px;padding:18px 20px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:4px;background:var(--surface-2)}
+.console h2{font:600 1.3rem/1.3 var(--font-display);margin-bottom:4px}.console p{color:var(--text-2);font-size:.92rem;max-width:62ch}
+.btn.big{font-size:1.05rem;padding:11px 22px}
+.exports{margin-top:14px;color:var(--text-2);font-size:.88rem}.exports a{margin-right:10px}
 .search{position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:1}
-.search input{width:100%;padding:10px 14px;font-size:1rem;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg)}
+.search input{width:100%;padding:10px 14px;font:1rem var(--font);border:1px solid var(--border-input);border-radius:3px;background:var(--surface);color:var(--text)}
+.search input::placeholder{color:var(--text-3);opacity:1}
 .cat{margin-top:22px}
-.cat h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
-.ep{display:grid;grid-template-columns:150px minmax(180px,330px) 1fr;gap:10px;align-items:baseline;padding:7px 10px;border-bottom:1px solid var(--border)}
-.ep:hover{background:var(--card)}
+.cat h2{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--label);margin-bottom:6px}
+.ep{display:grid;grid-template-columns:150px minmax(180px,330px) minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 10px;border-bottom:1px solid var(--border)}
+.ep:hover{background:var(--surface-2)}
 .methods{display:flex;flex-wrap:wrap;gap:4px}
-.m{font:600 11px ui-monospace,monospace;padding:1px 6px;border-radius:4px;border:1px solid currentColor}
+.m{font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid currentColor}
 .m-GET{color:var(--get)}.m-POST{color:var(--post)}.m-PUT{color:var(--put)}.m-PATCH{color:var(--patch)}.m-DELETE{color:var(--delete)}.m-ANY,.m-WS,.m-SSE{color:var(--any)}
-.path{color:var(--code);word-break:break-all;font-size:.88rem}
-.desc{color:var(--muted);font-size:.9rem}
-.empty{display:none;color:var(--muted);padding:24px 0}
-.panel{margin-top:32px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
-.panel h2{font-size:1.05rem;margin-bottom:8px}
-.panel pre{font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;color:var(--fg)}
-.panel ul{margin-left:18px;color:var(--muted)}
-footer{margin-top:36px;color:var(--muted);font-size:.8rem;text-align:center}footer span{margin:0 8px}
-@media (max-width:700px){.ep{grid-template-columns:1fr;gap:2px}h1{font-size:1.6rem}}
+.path{color:var(--j-num);word-break:break-all;font-size:.86rem}
+.desc{color:var(--text-2);font-size:.9rem;overflow-wrap:anywhere}
+.empty{display:none;color:var(--text-2);padding:24px 0}
+.panel{margin-top:32px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:16px 18px}
+.panel h2{font:600 1.2rem/1.3 var(--font-display);margin-bottom:8px}
+.panel pre{font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:var(--text)}
+.panel ul{margin-left:18px;color:var(--text-2);overflow-wrap:anywhere}
+footer{margin-top:36px;color:var(--text-3);font-size:.8rem;text-align:center}footer span{margin:0 8px}
+@media (max-width:700px){.ep{grid-template-columns:minmax(0,1fr);gap:2px}h1{font-size:1.8rem}}
 "#;
 
 const SCRIPT: &str = r#"
@@ -160,17 +162,20 @@ pub fn render(config: &Config) -> String {
     let mut out = String::with_capacity(64 * 1024);
     out.push_str("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
     out.push_str("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-    out.push_str(
-        "<meta name=\"color-scheme\" content=\"light dark\">\n<title>Rustybin</title>\n<style>",
-    );
+    let ui = Some("ui/");
+    out.push_str(&crate::page::head_links(ui));
+    out.push_str("\n<title>Rustybin</title>\n<style>");
+    out.push_str(&crate::page::base_css(ui));
     out.push_str(STYLE);
-    out.push_str("</style>\n</head>\n<body>\n<div class=\"wrap\">\n<header><div>");
+    out.push_str("</style>\n</head>\n<body>\n<div class=\"wrap\">\n<header><div class=\"brand\">");
+    out.push_str(crate::page::MARK);
+    out.push_str("<div>");
     let _ = write!(
         out,
         "<h1>Rustybin<span class=\"ver\">v{}</span></h1>",
         html_escape(version)
     );
-    out.push_str("<p class=\"tag\">HTTP stub service for API and AI gateway demos</p></div>");
+    out.push_str("<p class=\"tag\">HTTP stub service for API and AI gateway demos</p></div></div>");
     out.push_str("<div class=\"actions\"><a class=\"btn primary\" href=\"/ui\">Open console</a>");
     out.push_str("<a class=\"btn\" href=\"/docs\">API docs</a>");
     out.push_str("<a class=\"btn\" href=\"/openapi.json\">OpenAPI JSON</a>");
