@@ -762,6 +762,8 @@ MSRV is Rust 1.88 (`rust-version` in Cargo.toml, Dockerfile builder image, CI `m
   `ui/lib/auth.js` handles the control token (`#token=` fragment, sessionStorage, sign-in screen) and `http.js`
   sends it as a bearer on `/_rustybin/*` calls. `ui/views/manage.js` is the Management view (the gear opens it;
   `TABS` is the rail later steps extend; `ui/lib/settingsform.js` renders a settings group from the schema).
+  Colours are the tokens at the top of `ui/styles.css` (DESIGN.md section 2; `src/ui/console_theme.rs` checks their
+  contrast and that no rule names a colour of its own), fonts are in `ui/fonts/` with their licences.
   Browser check: `conformance/ui/run.sh` (Playwright; open mode plus a jwt-mode instance).
 - `src/keys.rs` + `src/keys/`: API keys. `RUSTYBIN_SHARED_MODE` (keys on every data-plane route, per-key limits
   and daily quotas, inspector and usage scoped by key id, the key layer authenticates the control plane) and

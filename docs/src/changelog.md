@@ -45,6 +45,12 @@ and four fixes. Nothing to do when upgrading.
 
 **Changed**:
 
+- Web console: a new look, warm paper, ink and rust in place of grey and blue, in light and dark.
+  The fonts (Public Sans, Source Serif 4, JetBrains Mono, under the SIL Open Font License) are in
+  the program and served from `/ui/fonts/`; nothing loads from another site. Fields and switches
+  have a clearer edge, and the load test preview tells its layers apart by dash and legend, not
+  by colour alone. The dev portal shares the stylesheet, so its page and cards change with it;
+  its accent colours do not.
 - Harness import: a variable named like a harness placeholder (`id`, `seq` and the rest) is
   accepted when the caller gives its value, and `notes` says the name was given a fixed value;
   it was refused. Without a given value nothing changes.

@@ -10,7 +10,7 @@ import * as settings from '../lib/settings.js';
 
 const MAX_REQUESTS = 500;
 const MAX_CONCURRENCY = 50;
-const STATUS_COLORS = { '2': 'var(--status-good)', '3': 'var(--info)', '4': 'var(--status-warning)', '5': 'var(--status-critical)', '0': 'var(--status-serious)' };
+const STATUS_COLORS = { '2': 'var(--status-good)', '3': 'var(--info)', '4': 'var(--status-warning)', '5': 'var(--status-critical)', '0': 'var(--status-none)' };
 const STATUS_NAMES = { '2': '2xx success', '3': '3xx redirect', '4': '4xx client error', '5': '5xx server error', '0': 'no response' };
 
 const FLAKY_PRESETS = [
@@ -83,7 +83,7 @@ export default {
     const flakySel = select(FLAKY_PRESETS, st.flaky, { 'aria-label': 'Flaky endpoint' });
     flakySel.addEventListener('change', () => { st.flaky = flakySel.value; });
     const flakyStats = h('div');
-    const strip = h('div', { class: 'row', style: { gap: '3px', minHeight: '18px' } });
+    const strip = h('div', { class: 'row', style: { gap: '3px', minHeight: '18px', alignItems: 'flex-end' } });
     const serverCounters = h('div', { class: 'small muted' });
     async function fire(n) {
       for (let i = 0; i < n && alive; i++) {
@@ -104,7 +104,7 @@ export default {
       clear(strip);
       for (const r of st.results.slice(-60)) {
         const good = r.status >= 200 && r.status < 400;
-        strip.appendChild(h('span', { title: `${r.path} #${r.n || '?'}: ${r.status || 'error'} in ${fmtMs(r.ms)}`, style: { width: '10px', height: '18px', borderRadius: '2px', background: good ? 'var(--status-good)' : 'var(--status-critical)' } }));
+        strip.appendChild(h('span', { title: `${r.path} #${r.n || '?'}: ${r.status || 'error'} in ${fmtMs(r.ms)}`, style: { width: '10px', height: good ? '10px' : '18px', borderRadius: '2px', background: good ? 'var(--status-good)' : 'var(--status-critical)' } }));
       }
     }
     async function refreshCounters() {
@@ -227,7 +227,7 @@ export default {
         const w = Math.max(3, ((W - labelW - countW) * n) / max);
         const cls = String(Math.floor(code / 100));
         svg.appendChild(s('text', { x: 0, y: y + 15 }, code ? String(code) : 'error'));
-        svg.appendChild(s('rect', { x: labelW, y: y + 2, width: w, height: rowH - 8, rx: 4, fill: STATUS_COLORS[cls] || 'var(--text-3)',
+        svg.appendChild(s('rect', { x: labelW, y: y + 2, width: w, height: rowH - 8, rx: 2, fill: STATUS_COLORS[cls] || 'var(--text-3)',
           onmousemove: (ev) => showTip(ev, `${code || 'no response'}: ${n} (${Math.round((n / total) * 100)}%)`), onmouseleave: hideTip }));
         svg.appendChild(s('text', { x: labelW + w + 6, y: y + 15 }, `${n} (${Math.round((n / total) * 100)}%)`));
       });
