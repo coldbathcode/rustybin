@@ -473,7 +473,8 @@ input[type="file"] { font: 14px var(--font); color: var(--text-2); max-width: 10
 .notice svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 .notice .grow { flex: 1; min-width: 0; }
 /* Ink 3 is for paper and cards; on a tint, secondary text is ink 2. */
-.notice .muted, .msg .muted, .mt-row.hl .muted, .presenter-verdict .muted { color: var(--text-2); }
+.notice .muted, .msg .muted, .mt-row.hl .muted, .presenter-verdict .muted,
+.table tr:is(.hl, .diff-add, .diff-del, .diff-chg) .muted { color: var(--text-2); }
 .spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
