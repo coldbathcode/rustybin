@@ -185,7 +185,7 @@ pub fn graphiql_css(ui: &str) -> String {
             .collect()
     };
     let shared = "--font-family:\"Public Sans\",system-ui,sans-serif;\
-        --font-family-mono:\"JetBrains Mono\",ui-monospace,monospace;--alpha-tertiary:.7;\
+        --font-family-mono:\"JetBrains Mono\",ui-monospace,monospace;--alpha-tertiary:.7;--alpha-background-light:.04;\
         --border-radius-8:4px;--border-radius-12:4px;";
     format!(
         "{}{}\n@media (prefers-color-scheme:dark){{{}}}\n{}\n.graphiql-logo em{{font-style:normal}}\n",
