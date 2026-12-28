@@ -382,6 +382,8 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
 .input.mono, .textarea.mono { font-family: var(--mono); font-size: 13px; }
 .textarea { height: auto; min-height: 90px; padding: 8px 10px; resize: vertical; line-height: 1.45; }
 .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: var(--accent); }
+input[type="file"] { font: 14px var(--font); color: var(--text-2); max-width: 100%; }
+::file-selector-button { font: 550 13px var(--font); color: var(--text); background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 5px 10px; margin-right: 10px; cursor: pointer; }
 .input.sm, .select.sm { height: 28px; font-size: 13px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field > span, .label { font-size: 12px; font-weight: 600; color: var(--label); text-transform: uppercase; letter-spacing: .08em; }

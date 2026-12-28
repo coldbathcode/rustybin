@@ -149,9 +149,11 @@ function previewChart(p) {
   const svg = s('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Expected requests per second' });
   svg.appendChild(s('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: 'var(--border)' }));
   const line = (series, look) => s('polyline', { points: series.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', ...look });
-  const totalLook = { stroke: 'var(--text)', 'stroke-width': 2 };
-  if (layers.length > 1) layers.forEach((l, i) => svg.appendChild(line(l.series || [], seriesLook(i))));
+  // The total is a wide line under the layers, so one that makes up nearly
+  // all of it still shows.
+  const totalLook = { stroke: 'var(--text)', 'stroke-width': layers.length > 1 ? 5 : 2 };
   svg.appendChild(line(total, totalLook));
+  if (layers.length > 1) layers.forEach((l, i) => svg.appendChild(line(l.series || [], seriesLook(i))));
   svg.appendChild(s('text', { x: pad, y: 12, fill: 'var(--text-3)', 'font-size': 10 }, `expected requests per second (max ${num(max)}), ${num(p.duration_secs)} s${p.step_secs > 1 ? `, ${p.step_secs} s per point` : ''}`));
   return h('div', { class: 'stack-sm' }, svg,
     layers.length > 1 ? h('div', { class: 'legend' }, legendLine('total', totalLook), layers.map((l, i) => legendLine(`${l.name}: peak ${num(l.peak)}`, seriesLook(i)))) : null);
