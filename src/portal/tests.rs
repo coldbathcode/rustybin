@@ -669,7 +669,10 @@ async fn operator_strings_are_escaped() {
     );
     // The spec inlined (no fetch from the sandbox), the script pinned with
     // its integrity, and an opaque origin for the page.
-    assert!(html.contains("<script id=\"api-reference\" type=\"application/json\">"));
+    assert!(html.contains(&format!(
+        "<script id=\"api-reference\" type=\"application/json\" data-configuration='{}'>",
+        crate::openapi::REFERENCE_CONFIG
+    )));
     assert!(html.contains("/mock/petstore"), "the served spec's server");
     assert!(html.contains(crate::openapi::SCALAR_INTEGRITY));
     assert!(html.contains("@scalar/api-reference@1."));

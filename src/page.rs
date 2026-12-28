@@ -188,7 +188,7 @@ pub fn graphiql_css(ui: &str) -> String {
         --font-family-mono:\"JetBrains Mono\",ui-monospace,monospace;--alpha-tertiary:.7;\
         --border-radius-8:4px;--border-radius-12:4px;";
     format!(
-        "{}{}\n@media (prefers-color-scheme:dark){{{}}}\n{}\n",
+        "{}{}\n@media (prefers-color-scheme:dark){{{}}}\n{}\n.graphiql-logo em{{font-style:normal}}\n",
         font_faces(ui),
         on("", &format!("{shared}{}", colours(false))),
         on("body:not(.graphiql-light) ", &colours(true)),

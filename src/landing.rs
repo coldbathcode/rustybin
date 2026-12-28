@@ -59,7 +59,7 @@ h1{font:600 2.2rem/1.15 var(--font-display);letter-spacing:-.01em}.tag{color:var
 .console{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:20px;padding:18px 20px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:4px;background:var(--surface-2)}
 .console h2{font:600 1.3rem/1.3 var(--font-display);margin-bottom:4px}.console p{color:var(--text-2);font-size:.92rem;max-width:62ch}
 .btn.big{font-size:1.05rem;padding:11px 22px}
-.exports{margin-top:14px;color:var(--text-2);font-size:.88rem}.exports a{margin-right:10px}
+.exports{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:14px;color:var(--text-2);font-size:.88rem}
 .search{position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:1}
 .search input{width:100%;padding:10px 14px;font:1rem var(--font);border:1px solid var(--border-input);border-radius:3px;background:var(--surface);color:var(--text)}
 .search input::placeholder{color:var(--text-3);opacity:1}

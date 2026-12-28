@@ -1551,7 +1551,7 @@ pub const SCALAR_INTEGRITY: &str =
 pub const REFERENCE_CSP: &str = "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox";
 
 /// The viewer's own fonts would come from another site.
-const REFERENCE_CONFIG: &str = r#"{"withDefaultFonts":false}"#;
+pub(crate) const REFERENCE_CONFIG: &str = r#"{"withDefaultFonts":false}"#;
 
 /// An in-memory `localStorage` for the sandboxed page (an opaque origin has
 /// none, and the reference reads it at start).
@@ -1729,7 +1729,9 @@ mod tests {
         // The document inlined, with `<` escaped inside the script element.
         assert!(body.contains("\"/openapi.json\""));
         let doc = body
-            .split("type=\"application/json\">")
+            .split(&format!(
+                "type=\"application/json\" data-configuration='{REFERENCE_CONFIG}'>"
+            ))
             .nth(1)
             .and_then(|r| r.split("</script>").next())
             .expect("inline document");
