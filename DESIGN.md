@@ -29,6 +29,7 @@ Use these names in `ui/styles.css`. They match the existing console token names 
   --text-2: #55594F;
   --text-3: #666A5E;
   --label: #5B684B;
+  --border-input: #8C8270;    /* edge of a field or switch: 3:1 on every ground */
 
   --accent: #B7410E;          /* oxidised rust: primary action and links */
   --accent-hover: #9A360B;
@@ -41,17 +42,29 @@ Use these names in `ui/styles.css`. They match the existing console token names 
   --warn: #8A5A00; --warn-soft: #F6EBCF;
   --err: #A32D26;  --err-soft: #F6E0DB;
   --info: #3D5A73; --info-soft: #E4EAEF;
+  --violet: #72465F; --violet-soft: #F0E4EA; /* plum, between error and info */
+
+  --hl: #F8EBC0;   --hl-border: #C08A2E;  /* highlighted and changed rows */
+  --diff-add: #E0ECD8; --diff-del: #F6DDD7;
 
   --code-bg: #F3EDE0;
-  --focus: #B7410E;
+  --j-key: #3D5A73; --j-str: #2F6B3A; --j-num: #9A360B;
+  --j-bool: #72465F; --j-null: #666A5E;   /* JSON and XML in payloads */
+
+  --status-good: #4C8A58;     /* chart marks only, never text */
+  --status-warning: #B07D22;
+  --status-critical: #A32D26;
+  --status-none: #55594F;     /* no answer */
+
+  --focus: var(--accent);     /* follows the dev portal's chosen accent */
   --overlay: rgba(26, 25, 23, 0.45);
 
   --series-1: #B7410E;
-  --series-2: #5B684B;
-  --series-3: #C08A2E;
-  --series-4: #3D5A73;
-  --series-5: #8A5A3B;
-  --series-6: #6E6A60;
+  --series-2: #C08A2E;
+  --series-3: #5B684B;
+  --series-4: #6E6A60;
+  --series-5: #3D5A73;
+  --series-6: #8A5A3B;
 
   --radius: 4px;
   --radius-sm: 3px;
@@ -78,6 +91,7 @@ Use these names in `ui/styles.css`. They match the existing console token names 
     --text-2: #B8AFA0;
     --text-3: #9E9587;
     --label: #A9B39A;
+    --border-input: #857A6B;
     --accent: #E2703F;
     --accent-hover: #EE8A5E;
     --accent-soft: #3A2218;
@@ -88,15 +102,29 @@ Use these names in `ui/styles.css`. They match the existing console token names 
     --warn: #E0B15A; --warn-soft: #332912;
     --err: #F08A80;  --err-soft: #3A1C19;
     --info: #9DB8CF; --info-soft: #1C2833;
+    --violet: #CFA6BC; --violet-soft: #33222C;
+    --hl: #3D3212;   --hl-border: #A87F34;
+    --diff-add: #1B2E1F; --diff-del: #3A1C19;
     --code-bg: #1D1A17;
-    --focus: #E2703F;
-    --series-1: #E2703F; --series-2: #A9B39A; --series-3: #E0B15A;
-    --series-4: #9DB8CF; --series-5: #C9A184; --series-6: #9E9587;
+    --j-key: #9DB8CF; --j-str: #7CC48A; --j-num: #EE8A5E;
+    --j-bool: #CFA6BC; --j-null: #9E9587;
+    --overlay: rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --status-good: #7CC48A; --status-warning: #E0B15A;
+    --status-critical: #D9574B; --status-none: #B8AFA0;
+    --series-1: #E2703F; --series-2: #E0B15A; --series-3: #A9B39A;
+    --series-4: #9E9587; --series-5: #9DB8CF; --series-6: #C9A184;
   }
 }
 ```
 
-For the pinned dark theme, repeat the dark block under `:root[data-theme='dark']` if the console supports a theme toggle.
+The console has a theme toggle, so the dark block is repeated under `:root[data-theme="dark"]`. `cargo test console_theme` (`src/ui/console_theme.rs`) fails when the two dark blocks differ, when a pairing the console uses drops below WCAG AA in either theme, or when a rule names a colour of its own.
+
+Rules for using them:
+
+- `--text-3` is for paper, cards and the sidebar. On `--surface-3` or a tint (`--err-soft`, `--info-soft` and the rest) secondary text is `--text-2`.
+- The six series colours are close in lightness (their order keeps neighbours at least 1.1 to 1 apart), so a chart also gives each series its own dash and a legend, or a label next to the mark.
+- `--border-strong` is for buttons and dividers; anything typed into or switched uses `--border-input`.
 
 ## 3. Console (`ui/`)
 
@@ -139,12 +167,12 @@ Use the refined mark from BRAND.md section 4 in `ui/favicon.svg` and `docs/theme
 
 ## 7. Legacy removal checklist
 
-- [ ] `#2858D6`, `#1F47B3`, `#E8EEFC` removed from `ui/styles.css`.
+- [x] `#2858D6`, `#1F47B3`, `#E8EEFC` removed from `ui/styles.css`.
 - [ ] `#0969da`, `#4493f8` removed from `src/landing.rs`.
-- [ ] Cool greys `#F4F5F7`, `#EEF0F4`, `#DDE1E7`, `#C5CCD6` replaced.
+- [x] Cool greys `#F4F5F7`, `#EEF0F4`, `#DDE1E7`, `#C5CCD6` replaced.
 - [ ] `system-ui` replaced by Public Sans where fonts are self-hosted.
-- [ ] Card shadows removed.
-- [ ] Favicons updated.
+- [x] Card shadows removed.
+- [ ] Favicons updated (`ui/favicon.svg` done; `docs/theme/` still to do).
 
 Verify:
 

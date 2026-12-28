@@ -121,11 +121,20 @@ function timelineChart(buckets) {
     svg.appendChild(s('line', { x1: x + 1, y1: H - pad - hq, x2: x + bw - 1, y2: H - pad - hq, stroke: 'var(--text-3)', 'stroke-dasharray': '2 2' }));
   });
   const pts = buckets.map((b, i) => `${pad + i * bw + bw / 2},${H - pad - ((b.p99_ms || 0) / maxP99) * (H - pad * 2)}`).join(' ');
+  // The halo keeps the line apart from the bars it crosses.
+  svg.appendChild(s('polyline', { points: pts, fill: 'none', stroke: 'var(--surface)', 'stroke-width': 5 }));
   svg.appendChild(s('polyline', { points: pts, fill: 'none', stroke: 'var(--info)', 'stroke-width': 2 }));
   svg.appendChild(s('text', { x: pad, y: 12, fill: 'var(--text-3)', 'font-size': 10 }, `answers/s (max ${num(maxRate)}), dashed: requested`));
-  svg.appendChild(s('text', { x: W - pad, y: 12, fill: 'var(--info)', 'font-size': 10, 'text-anchor': 'end' }, `p99 latency (max ${fmtMs(maxP99)})`));
+  svg.appendChild(s('text', { x: W - pad, y: 12, 'font-size': 10, 'text-anchor': 'end', style: 'fill: var(--info)' }, `line: p99 latency (max ${fmtMs(maxP99)})`));
   return svg;
 }
+
+// A series is told apart by its dash as well as its colour: the palette's
+// colours are close to each other in lightness.
+const SERIES_DASHES = ['none', '7 3', '2 3', '9 3 2 3', '4 4', '12 4'];
+const seriesLook = (i) => ({ stroke: `var(--series-${(i % 6) + 1})`, 'stroke-width': 1.75, 'stroke-dasharray': SERIES_DASHES[i % SERIES_DASHES.length] });
+const legendLine = (label, look) => h('span', null,
+  s('svg', { viewBox: '0 0 26 8', 'aria-hidden': 'true' }, s('line', { x1: 0, y1: 4, x2: 26, y2: 4, ...look })), label);
 
 // The preview: expected requests per second, the total and each layer.
 function previewChart(p) {
@@ -139,13 +148,13 @@ function previewChart(p) {
   const y = (v) => H - pad - (v / max) * (H - pad * 2);
   const svg = s('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Expected requests per second' });
   svg.appendChild(s('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: 'var(--border)' }));
-  const line = (series, color, width) => s('polyline', { points: series.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', stroke: color, 'stroke-width': width });
-  const colors = ['var(--info)', 'var(--status-warning)', 'var(--status-good)', 'var(--text-3)'];
-  if (layers.length > 1) layers.forEach((l, i) => svg.appendChild(line(l.series || [], colors[i % colors.length], 1)));
-  svg.appendChild(line(total, 'var(--text)', 2));
+  const line = (series, look) => s('polyline', { points: series.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', ...look });
+  const totalLook = { stroke: 'var(--text)', 'stroke-width': 2 };
+  if (layers.length > 1) layers.forEach((l, i) => svg.appendChild(line(l.series || [], seriesLook(i))));
+  svg.appendChild(line(total, totalLook));
   svg.appendChild(s('text', { x: pad, y: 12, fill: 'var(--text-3)', 'font-size': 10 }, `expected requests per second (max ${num(max)}), ${num(p.duration_secs)} s${p.step_secs > 1 ? `, ${p.step_secs} s per point` : ''}`));
   return h('div', { class: 'stack-sm' }, svg,
-    layers.length > 1 ? h('p', { class: 'muted small' }, layers.map((l) => `${l.name}: peak ${num(l.peak)}`).join(', ')) : null);
+    layers.length > 1 ? h('div', { class: 'legend' }, legendLine('total', totalLook), layers.map((l, i) => legendLine(`${l.name}: peak ${num(l.peak)}`, seriesLook(i)))) : null);
 }
 
 export default {

@@ -35,6 +35,13 @@ licenses. Contributors therefore sign the [Contributor License Agreement](CLA.md
 before their first pull request is merged; you keep the copyright in your
 contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Fonts
+
+The console's fonts in `ui/fonts/` (Public Sans, Source Serif 4 and JetBrains
+Mono) are not ours: they are under the SIL Open Font License 1.1, whose text is
+next to them (`OFL-*.txt`) and in the program at `/ui/fonts/`. Both Rustybin
+licenses leave those terms as they are.
+
 ## Trademark
 
 The AGPL covers the code, not the name. "Rustybin" and its logo are covered by

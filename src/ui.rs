@@ -565,6 +565,9 @@ pub fn openapi_paths() -> Value {
 }
 
 #[cfg(test)]
+mod console_theme;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::config::Config;
@@ -617,6 +620,8 @@ mod tests {
             ("/ui/app.js", "text/javascript"),
             ("/ui/styles.css", "text/css"),
             ("/ui/favicon.svg", "image/svg+xml"),
+            ("/ui/fonts/public-sans.woff2", "font/woff2"),
+            ("/ui/fonts/OFL-PublicSans.txt", "text/plain"),
             ("/ui/views/traffic.js", "text/javascript"),
         ] {
             let resp = test_app()
