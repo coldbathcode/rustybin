@@ -74,12 +74,14 @@ fn redirect(location: &str) -> Response {
 /// A small HTML page (the callback's answers when there is nowhere to go
 /// back to). The message is escaped.
 fn page(status: StatusCode, message: &str) -> Response {
-    let body = format!(
-        "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\">\
-         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Single sign-on</title>\
-         <style>body{{font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.5}}</style>\
-         </head><body><h1>Single sign-on</h1><p>{}</p><p><a href=\"/ui/\">Back to the sign-in</a></p></body></html>",
-        crate::landing::html_escape(message)
+    let body = crate::page::small(
+        Some("../../ui/"),
+        "Single sign-on",
+        "Single sign-on",
+        &format!(
+            "<p>{}</p><p><a href=\"/ui/\">Back to the sign-in</a></p>",
+            crate::landing::html_escape(message)
+        ),
     );
     let mut resp = (status, body).into_response();
     resp.headers_mut().insert(
@@ -88,7 +90,7 @@ fn page(status: StatusCode, message: &str) -> Response {
     );
     resp.headers_mut().insert(
         "content-security-policy",
-        HeaderValue::from_static("default-src 'none'; style-src 'unsafe-inline'"),
+        HeaderValue::from_static(crate::page::small_page_csp!()),
     );
     no_store(resp)
 }

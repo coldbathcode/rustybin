@@ -1,7 +1,8 @@
 /* Dev portal: a reader's layout on top of the console's tokens and
    components (../ui/styles.css). The accent follows portal.accent
-   (data-accent on the root), in light and dark. */
-:root[data-accent="rust"] { --accent: #b4441c; --accent-hover: #933714; --accent-soft: #fbece5; }
+   (data-accent on the root), in light and dark: rust, the default, is the
+   tokens' own; the others are here. `cargo test portal_theme` compares the
+   two dark blocks and checks the contrast of each accent. */
 :root[data-accent="blue"] { --accent: #2858d6; --accent-hover: #1f47b3; --accent-soft: #e8eefc; }
 :root[data-accent="green"] { --accent: #1d7a46; --accent-hover: #166238; --accent-soft: #e2f3e9; }
 :root[data-accent="purple"] { --accent: #6a3fc1; --accent-hover: #5631a3; --accent-soft: #efe8fb; }
@@ -9,14 +10,12 @@
 :root[data-accent="slate"] { --accent: #44505f; --accent-hover: #343e4a; --accent-soft: #e9ecf0; }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="rust"]:not([data-theme="light"]) { --accent: #e07a4f; --accent-hover: #ea9168; --accent-soft: #3a2219; --accent-text: #1a0d07; }
   :root[data-accent="blue"]:not([data-theme="light"]) { --accent: #6c95f5; --accent-hover: #86a8f7; --accent-soft: #1c2742; --accent-text: #0b1226; }
   :root[data-accent="green"]:not([data-theme="light"]) { --accent: #4cc283; --accent-hover: #66cf97; --accent-soft: #15301f; --accent-text: #06170d; }
   :root[data-accent="purple"]:not([data-theme="light"]) { --accent: #a585ec; --accent-hover: #b69cf0; --accent-soft: #2a2140; --accent-text: #140d26; }
   :root[data-accent="teal"]:not([data-theme="light"]) { --accent: #45b9c6; --accent-hover: #62c6d1; --accent-soft: #123138; --accent-text: #041619; }
   :root[data-accent="slate"]:not([data-theme="light"]) { --accent: #9aa6b6; --accent-hover: #adb8c6; --accent-soft: #252b34; --accent-text: #0e1116; }
 }
-:root[data-theme="dark"][data-accent="rust"] { --accent: #e07a4f; --accent-hover: #ea9168; --accent-soft: #3a2219; --accent-text: #1a0d07; }
 :root[data-theme="dark"][data-accent="blue"] { --accent: #6c95f5; --accent-hover: #86a8f7; --accent-soft: #1c2742; --accent-text: #0b1226; }
 :root[data-theme="dark"][data-accent="green"] { --accent: #4cc283; --accent-hover: #66cf97; --accent-soft: #15301f; --accent-text: #06170d; }
 :root[data-theme="dark"][data-accent="purple"] { --accent: #a585ec; --accent-hover: #b69cf0; --accent-soft: #2a2140; --accent-text: #140d26; }
@@ -39,8 +38,8 @@ body { background: var(--bg); }
   padding: 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 12.5px;
 }
 
-.hero { padding: 8px 0 18px; }
-.hero h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.01em; }
+.hero { padding: 12px 0 20px; }
+.hero h1 { margin: 0 0 8px; font-size: 32px; }
 .hero .md { max-width: 75ch; color: var(--text-2); font-size: 15px; }
 .kind-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .kind-chip {
@@ -54,17 +53,18 @@ body { background: var(--bg); }
 .whats-new {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; margin-bottom: 20px;
   border-radius: var(--radius); background: var(--accent-soft); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
 }
 .whats-new strong { margin-right: 4px; }
 .whats-new a { font-size: 13px; }
 
 .kind-section { margin-top: 26px; }
-.kind-section > h2 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.kind-section > h2 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
 .kind-section > h2 svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
 .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .item-card {
   display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius);
-  background: var(--surface); border: 1px solid var(--border); color: var(--text); box-shadow: var(--shadow);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
   min-height: 130px;
 }
 .item-card:hover { border-color: var(--accent); text-decoration: none; }
@@ -73,8 +73,9 @@ body { background: var(--bg); }
 .item-card .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 
 .crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--text-3); margin-bottom: 10px; }
+.crumbs + h1 { margin-bottom: 14px; }
 .item-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
-.item-head h1 { margin: 0; font-size: 24px; }
+.item-head h1 { margin: 0; font-size: 28px; }
 .item-head .md { max-width: 80ch; color: var(--text-2); margin-top: 8px; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: 12px; }
 
@@ -92,13 +93,20 @@ body { background: var(--bg); }
 .try .url-line .input { flex: 1; min-width: 220px; font-family: var(--mono); font-size: 12.5px; }
 .try-result { display: flex; flex-direction: column; gap: 8px; }
 .downloads { display: flex; flex-wrap: wrap; gap: 8px; }
-.signin-portal { max-width: 420px; margin: 8vh auto 0; }
+.signin-portal { max-width: 440px; margin: 8vh auto 0; }
+.signin-portal .card-head h2 { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+/* A long address wraps next to its copy button. */
+.kvgrid .row.nowrap > .break { min-width: 0; white-space: normal; }
+.kvgrid .row.nowrap > .btn { flex: none; }
+/* A link inside a sentence is told by more than its colour. */
+.portal-main p a:not(.btn) { text-decoration: underline; }
 .snippet-label { font-size: 12px; color: var(--text-3); margin: 4px 0; }
 
 @media (max-width: 720px) {
   .portal-top { flex-wrap: wrap; }
+  #top-actions { margin-left: auto; }
   .portal-search { order: 3; max-width: none; flex-basis: 100%; }
-  .hero h1 { font-size: 22px; }
+  .hero h1, .item-head h1 { font-size: 26px; }
 }
 /* Icons inline with a line of text (closed items, the signed-in name). */
 .portal-inline svg { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 2px; }

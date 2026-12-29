@@ -9,7 +9,9 @@ Companion to `BRAND.md`. Direction: **Field Guide v2**. Repository: `coldbathcod
 | Web console | `ui/index.html`, `ui/styles.css`, `ui/app.js`, `ui/views/*`, `ui/favicon.svg` | Neutral greys, blue `#2858D6` accent, system fonts, 8px radius |
 | Landing page `/` | `src/landing.rs` (inline `STYLE`) | GitHub-like palette, blue `#0969da` |
 | Docs | `docs/theme/rustybin.css`, `docs/theme/rustybin.js`, `docs/book.toml`, `docs/theme/favicon.*` | Cream field guide, rust links, serif display. **This is the source of the identity.** |
-| Dev portal `/portal` | served by the binary | Should match the console |
+| Dev portal `/portal` | `ui-portal/portal.css` over `ui/styles.css` | Console tokens; the owner picks the accent (rust by default) |
+| Small sign-in and error pages | `src/page.rs`, used by `src/oidc.rs`, `src/sso/api.rs`, `src/control_oauth.rs` and `src/cli/commands.rs` | One sheet with the mark, console tokens |
+| API reference and GraphiQL | `src/page.rs`, used by `src/openapi.rs` and `src/graphql.rs` | Third-party viewers with their variables set to the tokens |
 
 ## 2. Tokens
 
@@ -141,16 +143,25 @@ Rules for using them:
 
 ## 4. Landing page (`src/landing.rs`)
 
-Replace the inline palette with Field Guide values. Keep the endpoint catalogue, export links and runnable examples exactly as they are; this page must still return 200 because it is the liveness check.
+The page takes its fonts and tokens from `src/page.rs`. Keep the endpoint catalogue, export links and runnable examples exactly as they are; this page must still return 200 because it is the liveness check. Its styles are inline and it needs no file to be readable: the fonts come from `/ui/fonts/`, with system fonts until they arrive.
+
+Method labels use the status tokens:
 
 ```css
-:root{--bg:#FAF7F0;--fg:#1A1917;--muted:#55594F;--card:#F3EDE0;--border:#DED6C6;--accent:#B7410E;--accent-fg:#FFFDF8;--code:#9A360B;
---get:#2F6B3A;--post:#B7410E;--put:#8A5A00;--patch:#5B684B;--delete:#A32D26;--any:#666A5E}
-@media (prefers-color-scheme: dark){:root{--bg:#171512;--fg:#F1EBDD;--muted:#B8AFA0;--card:#211E1A;--border:#3A342C;--accent:#E2703F;--accent-fg:#171512;--code:#EE8A5E;
---get:#7CC48A;--post:#E2703F;--put:#E0B15A;--patch:#A9B39A;--delete:#F08A80;--any:#9E9587}}
+:root{--get:var(--ok);--post:var(--accent);--put:var(--warn);--patch:var(--label);--delete:var(--err);--any:var(--text-3)}
 ```
 
 Set the `h1` in `--font-display` (Source Serif 4) and body in Public Sans.
+
+### Pages rendered in Rust (`src/page.rs`)
+
+- `LIGHT` and `DARK` repeat the values of `ui/styles.css`; `cargo test page::` fails when they differ, when a pairing drops below WCAG AA in either theme, or when a page names a colour of its own.
+- A new small page is `page::small(...)`: the mark, one sheet, one heading. It runs no script and loads only the instance's own fonts and icon.
+- The page the command line shows after a sign-in comes from the command line itself, so it uses the reader's own fonts.
+
+### Dev portal accents (`ui-portal/portal.css`)
+
+Rust is the tokens' own accent. Blue, green, purple, teal and slate stay for owners who chose them; `cargo test portal_theme` checks each one in both themes.
 
 ## 5. Docs (`docs/theme/rustybin.css`)
 
@@ -168,7 +179,7 @@ Use the refined mark from BRAND.md section 4 in `ui/favicon.svg` and `docs/theme
 ## 7. Legacy removal checklist
 
 - [x] `#2858D6`, `#1F47B3`, `#E8EEFC` removed from `ui/styles.css`.
-- [ ] `#0969da`, `#4493f8` removed from `src/landing.rs`.
+- [x] `#0969da`, `#4493f8` removed from `src/landing.rs`.
 - [x] Cool greys `#F4F5F7`, `#EEF0F4`, `#DDE1E7`, `#C5CCD6` replaced.
 - [ ] `system-ui` replaced by Public Sans where fonts are self-hosted.
 - [x] Card shadows removed.
@@ -177,7 +188,7 @@ Use the refined mark from BRAND.md section 4 in `ui/favicon.svg` and `docs/theme
 Verify:
 
 ```sh
-rg -n -i "2858d6|1f47b3|0969da|4493f8" ui src docs
+rg -n -i "2858d6|1f47b3|0969da|4493f8" ui src docs   # only the test that forbids them
 ```
 
 ## 8. Accessibility

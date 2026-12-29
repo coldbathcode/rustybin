@@ -1421,7 +1421,7 @@ async fn graphql_get(
         ],
     ) == Some(0);
     if req.query.is_none() && req.extensions.is_none() && wants_html {
-        let mut resp = Html(PLAYGROUND_HTML).into_response();
+        let mut resp = Html(playground_html()).into_response();
         add_vary(resp.headers_mut(), "Accept");
         return resp;
     }
@@ -1435,6 +1435,10 @@ async fn graphql_get(
 /// Self-contained GraphiQL page with exact, pinned CDN versions. The fetcher
 /// and subscription URLs are relative to the page, so it keeps working behind
 /// a gateway path prefix.
+fn playground_html() -> String {
+    PLAYGROUND_HTML.replacen("/* theme */", &crate::page::graphiql_css("ui/"), 1)
+}
+
 const PLAYGROUND_HTML: &str = r#"<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1442,7 +1446,9 @@ const PLAYGROUND_HTML: &str = r#"<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rustybin GraphiQL</title>
   <link rel="stylesheet" href="https://unpkg.com/graphiql@3.7.1/graphiql.min.css" />
-  <style>html, body, #graphiql { height: 100%; margin: 0; }</style>
+  <style>html, body, #graphiql { height: 100%; margin: 0; }
+/* theme */</style>
+  <link rel="icon" href="ui/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
   <div id="graphiql">Loading GraphiQL...</div>

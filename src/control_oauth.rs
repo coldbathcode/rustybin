@@ -967,13 +967,14 @@ fn oauth_error(status: StatusCode, error: &str, description: &str) -> Response {
 }
 
 fn error_page(status: StatusCode, message: &str) -> Response {
-    let body = format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" \
-         content=\"width=device-width, initial-scale=1\"><title>Sign-in failed</title></head>\
-         <body style=\"font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; \
-         padding: 0 1rem\"><h1>Sign-in failed</h1><p>{}</p><p>Start the sign-in again from your \
-         agent.</p></body></html>",
-        crate::landing::html_escape(message)
+    let body = crate::page::small(
+        Some("../../ui/"),
+        "Sign-in failed",
+        "Sign-in failed",
+        &format!(
+            "<p class=\"err\">{}</p><p>Start the sign-in again from your agent.</p>",
+            crate::landing::html_escape(message)
+        ),
     );
     let mut resp = (status, Html(body)).into_response();
     resp.headers_mut()

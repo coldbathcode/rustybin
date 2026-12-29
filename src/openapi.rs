@@ -1537,7 +1537,7 @@ async fn openapi_yaml_handler() -> Response {
 
 async fn docs_handler() -> Response {
     static PAGE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    let html = PAGE.get_or_init(|| reference_html("Rustybin API Docs", &build_spec()));
+    let html = PAGE.get_or_init(|| reference_html("Rustybin API Docs", &build_spec(), "ui/"));
     reference_response(html.clone())
 }
 
@@ -1550,24 +1550,30 @@ pub const SCALAR_INTEGRITY: &str =
 /// opaque origin (no access to the console's storage or cookies).
 pub const REFERENCE_CSP: &str = "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox";
 
+/// The viewer's own fonts would come from another site.
+pub(crate) const REFERENCE_CONFIG: &str = r#"{"withDefaultFonts":false}"#;
+
 /// An in-memory `localStorage` for the sandboxed page (an opaque origin has
 /// none, and the reference reads it at start).
 const STORAGE_SHIM: &str = "try{window.localStorage.length}catch(e){var m=new Map(),s={getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){return Array.from(m.keys())[i]||null},get length(){return m.size}};Object.defineProperty(window,'localStorage',{value:s,configurable:true});Object.defineProperty(window,'sessionStorage',{value:s,configurable:true})}";
 
 /// The API reference of `spec`, inlined (no fetch from the sandboxed page,
-/// so no CORS needed), with the pinned script and the sandbox CSP.
-pub fn reference_page(title: &str, spec: &Value) -> Response {
-    reference_response(reference_html(title, spec))
+/// so no CORS needed), with the pinned script and the sandbox CSP. `ui` is
+/// where the console's files are, relative to the page (its fonts; the
+/// sandboxed page reads them only while CORS lets any origin).
+pub fn reference_page(title: &str, spec: &Value, ui: &str) -> Response {
+    reference_response(reference_html(title, spec, ui))
 }
 
-fn reference_html(title: &str, spec: &Value) -> String {
+fn reference_html(title: &str, spec: &Value, ui: &str) -> String {
     // Inside a script element `<` could end it: JSON allows it escaped.
     let doc = serde_json::to_string(spec)
         .unwrap_or_else(|_| "{}".into())
         .replace('<', "\\u003c");
     format!(
-        "<!DOCTYPE html>\n<html>\n<head>\n    <title>{}</title>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n</head>\n<body>\n    <script>{STORAGE_SHIM}</script>\n    <script id=\"api-reference\" type=\"application/json\">{doc}</script>\n    <script src=\"{SCALAR_SCRIPT}\" integrity=\"{SCALAR_INTEGRITY}\" crossorigin=\"anonymous\"></script>\n</body>\n</html>",
-        crate::landing::html_escape(title)
+        "<!DOCTYPE html>\n<html>\n<head>\n    <title>{}</title>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <style>{}</style>\n</head>\n<body>\n    <script>{STORAGE_SHIM}</script>\n    <script id=\"api-reference\" type=\"application/json\" data-configuration='{REFERENCE_CONFIG}'>{doc}</script>\n    <script src=\"{SCALAR_SCRIPT}\" integrity=\"{SCALAR_INTEGRITY}\" crossorigin=\"anonymous\"></script>\n</body>\n</html>",
+        crate::landing::html_escape(title),
+        crate::page::reference_css(ui)
     )
 }
 
@@ -1723,7 +1729,9 @@ mod tests {
         // The document inlined, with `<` escaped inside the script element.
         assert!(body.contains("\"/openapi.json\""));
         let doc = body
-            .split("type=\"application/json\">")
+            .split(&format!(
+                "type=\"application/json\" data-configuration='{REFERENCE_CONFIG}'>"
+            ))
             .nth(1)
             .and_then(|r| r.split("</script>").next())
             .expect("inline document");
