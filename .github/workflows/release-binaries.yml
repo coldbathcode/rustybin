@@ -40,7 +40,7 @@ jobs:
           - { os: macos-15, target: aarch64-apple-darwin }
           - { os: macos-15, target: x86_64-apple-darwin }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: dtolnay/rust-toolchain@stable
@@ -64,7 +64,7 @@ jobs:
       - name: Check the binary runs
         if: matrix.target != 'x86_64-apple-darwin'
         run: target/${{ matrix.target }}/release/rustybin --version
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rustybin-${{ matrix.target }}
           path: dist/*.tar.gz*
