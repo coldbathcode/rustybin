@@ -8,7 +8,7 @@ Companion to `BRAND.md`. Direction: **Field Guide v2**. Repository: `coldbathcod
 |---|---|---|
 | Web console | `ui/index.html`, `ui/styles.css`, `ui/app.js`, `ui/views/*`, `ui/favicon.svg` | Neutral greys, blue `#2858D6` accent, system fonts, 8px radius |
 | Landing page `/` | `src/landing.rs` (inline `STYLE`) | GitHub-like palette, blue `#0969da` |
-| Docs | `docs/theme/rustybin.css`, `docs/theme/rustybin.js`, `docs/book.toml`, `docs/theme/favicon.*` | Cream field guide, rust links, serif display. **This is the source of the identity.** |
+| Docs | `docs/theme/rustybin.css`, `docs/theme/rustybin.js`, `docs/theme/fonts/`, `docs/book.toml`, `docs/theme/favicon.*` | The same tokens and fonts, light and dark. **This is the source of the identity.** |
 | Dev portal `/portal` | `ui-portal/portal.css` over `ui/styles.css` | Console tokens; the owner picks the accent (rust by default) |
 | Small sign-in and error pages | `src/page.rs`, used by `src/oidc.rs`, `src/sso/api.rs`, `src/control_oauth.rs` and `src/cli/commands.rs` | One sheet with the mark, console tokens |
 | API reference and GraphiQL | `src/page.rs`, used by `src/openapi.rs` and `src/graphql.rs` | Third-party viewers with their variables set to the tokens |
@@ -163,27 +163,28 @@ Set the `h1` in `--font-display` (Source Serif 4) and body in Public Sans.
 
 Rust is the tokens' own accent. Blue, green, purple, teal and slate stay for owners who chose them; `cargo test portal_theme` checks each one in both themes.
 
-## 5. Docs (`docs/theme/rustybin.css`)
+## 5. Docs (`docs/theme/`)
 
-Keep the structure. Align values:
-- `--bg` `#FDFCF9` → `#FAF7F0`; `--sidebar-bg` `#F3F1EA` → `#F3EDE0`; borders `#DEDED3` → `#DED6C6`.
-- `--links`, `--sidebar-active` stay rust `#B7410E` (currently `#A43D22`; align to the brand rust).
-- Display font: add self-hosted Source Serif 4 ahead of Iowan Old Style in `--rb-display`.
-- Body: Public Sans ahead of Avenir Next in `--rb-font`.
-- Dark "navy" mdBook theme, if enabled: use the dark tokens above.
+- `rustybin.css` holds the tokens of section 2 twice, once per look: light (mdBook's `light` and `rust` themes) and dark (`navy`, `coal` and `ayu`). mdBook's own variables are set from them in one block, so a new colour goes in the tokens and nowhere else. `cargo test docs_theme` (`src/ui/docs_theme.rs`) fails when a value differs from `ui/styles.css`, when a pairing drops below WCAG AA in either theme, or when a rule names a colour of its own.
+- A reader gets the look their system asks for; the brush in the top bar pins one.
+- Fonts: `fonts/` holds copies of the console's files with their licences, because mdBook publishes only what is in its theme folder. `fonts.css` there replaces mdBook's own fonts. The test compares the copies with `ui/fonts/`.
+- Headings in Source Serif 4, body in Public Sans at 17px (16px on a phone), code in JetBrains Mono at 13px, labels at 12px.
+- Links in running text are underlined; navigation is not. Inline code is ink, so that rust always means a link.
+- Code uses the payload viewer's colours (`--j-*`) on `--code-bg`.
+- Nothing loads from another site: `docs/tools/check_links.py` fails when a page or a stylesheet of the built book does.
 
 ## 6. Logo and favicons
 
-Use the refined mark from BRAND.md section 4 in `ui/favicon.svg` and `docs/theme/favicon.svg`; regenerate `docs/theme/favicon.png`.
+The refined mark from BRAND.md section 4 is `ui/favicon.svg`; `docs/theme/favicon.svg` is the same file and `docs/theme/favicon.png` the same drawing at 64 pixels. The docs sidebar shows the icon next to the name.
 
 ## 7. Legacy removal checklist
 
 - [x] `#2858D6`, `#1F47B3`, `#E8EEFC` removed from `ui/styles.css`.
 - [x] `#0969da`, `#4493f8` removed from `src/landing.rs`.
 - [x] Cool greys `#F4F5F7`, `#EEF0F4`, `#DDE1E7`, `#C5CCD6` replaced.
-- [ ] `system-ui` replaced by Public Sans where fonts are self-hosted.
+- [x] `system-ui` replaced by Public Sans where fonts are self-hosted.
 - [x] Card shadows removed.
-- [ ] Favicons updated (`ui/favicon.svg` done; `docs/theme/` still to do).
+- [x] Favicons updated.
 
 Verify:
 

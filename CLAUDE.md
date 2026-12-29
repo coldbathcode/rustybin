@@ -768,6 +768,9 @@ MSRV is Rust 1.88 (`rust-version` in Cargo.toml, Dockerfile builder image, CI `m
 - `src/page.rs`: the look of the pages rendered in Rust (landing page, sign-in and error pages through
   `page::small`, the API reference and GraphiQL themes). Its tokens repeat `ui/styles.css`; `page_tests.rs` keeps
   them equal and checks contrast. A new HTML page uses it, never a style of its own.
+- `docs/theme/`: the look of the documentation site. Its tokens, fonts and icon repeat the console's
+  (`src/ui/docs_theme.rs` compares them and checks contrast), so a change to a token, a font or the icon in
+  `ui/` is made there too; `docs/tools/check_links.py` fails when the built book loads from another site.
 - `src/keys.rs` + `src/keys/`: API keys. `RUSTYBIN_SHARED_MODE` (keys on every data-plane route, per-key limits
   and daily quotas, inspector and usage scoped by key id, the key layer authenticates the control plane) and
   `RUSTYBIN_REQUIRE_KEY`. `registry.rs` (JSON registry, SHA-256 lookup), `ledger.rs` (bounded per-key daily

@@ -23,11 +23,17 @@
     const brand = make('a', 'rb-brand');
     brand.href = `${root}index.html`;
     brand.setAttribute('aria-label', 'Rustybin documentation home');
-    const mark = make('span', 'rb-mark', 'r:');
-    mark.setAttribute('aria-hidden', 'true');
+    // The mark is the page's own icon, whatever name mdBook publishes it under.
+    const icon = document.querySelector('link[rel="icon"]');
+    if (icon) {
+      const mark = make('img', 'rb-mark');
+      mark.src = icon.href;
+      mark.alt = '';
+      brand.append(mark);
+    }
     const name = make('span');
-    name.append(make('strong', '', 'rustybin'), make('small', '', 'The field guide'));
-    brand.append(mark, name);
+    name.append(make('strong', '', 'Rustybin'), make('small', '', 'The field guide'));
+    brand.append(name);
     sidebar.prepend(brand);
   }
 
