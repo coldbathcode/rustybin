@@ -124,7 +124,9 @@ Pages source must be set to "GitHub Actions".
 ## Documentation design
 
 The site uses mdBook with `docs/theme/rustybin.css` and
-`docs/theme/rustybin.js`, with no remote fonts or runtime dependencies. Edit
+`docs/theme/rustybin.js`, with no remote fonts or runtime dependencies. Its colours
+and fonts are the console's: `cargo test docs_theme` compares them and checks their
+contrast, and `check_links.py` fails when a page loads something from another site. Edit
 Markdown in `docs/src`, keep task links in `tasks.md` and navigation in
 `SUMMARY.md`, then build and run both documentation checkers above.
 

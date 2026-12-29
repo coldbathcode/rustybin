@@ -566,6 +566,8 @@ pub fn openapi_paths() -> Value {
 
 #[cfg(test)]
 pub(crate) mod console_theme;
+#[cfg(test)]
+mod docs_theme;
 
 #[cfg(test)]
 mod tests {

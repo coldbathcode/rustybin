@@ -55,6 +55,9 @@ and four fixes. Nothing to do when upgrading.
   full reference) and GraphiQL, which still load their program from a CDN. The API reference no
   longer loads fonts from another site. The portal's default accent, `rust`, is now the console's
   rust; the other five are unchanged. The routes and what the pages do are the same.
+- The documentation site has the same colours, fonts and icon, in light and dark. Its fonts come
+  from the site itself, and its link check now fails when a page loads anything from another site.
+  Links in a sentence are underlined, and the page outline no longer covers search results.
 - Harness import: a variable named like a harness placeholder (`id`, `seq` and the rest) is
   accepted when the caller gives its value, and `notes` says the name was given a fixed value;
   it was refused. Without a given value nothing changes.
