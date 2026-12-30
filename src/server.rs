@@ -282,6 +282,7 @@ pub async fn start(config: Config) -> Result<RunningServer, Error> {
 /// Start all listeners for an existing state. Ports may be 0 (ephemeral);
 /// the bound addresses are reported on the returned [`RunningServer`].
 pub async fn start_with_state(state: AppState) -> Result<RunningServer, Error> {
+    crate::egress::install_crypto_provider();
     let config = state.config.clone();
     // Harness mode in public mode, with self-service, or a client without
     // targets: fatal, never a warning.

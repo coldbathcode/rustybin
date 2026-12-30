@@ -261,6 +261,9 @@ impl CertState {
     }
 
     fn from_ca(ca: Ca) -> Self {
+        // Tests that build a reqwest client after creating state, and the
+        // HTTPS listener, both need the process default provider.
+        crate::egress::install_crypto_provider();
         // Server cert signed by the CA.
         let mut server_params = CertificateParams::new(vec![
             "localhost".to_string(),

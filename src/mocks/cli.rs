@@ -415,6 +415,7 @@ impl Remote {
         {
             eprintln!("warning: sending a token over plain http to {server}: use https");
         }
+        crate::egress::install_crypto_provider();
         let mut builder = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .timeout(std::time::Duration::from_secs(30))

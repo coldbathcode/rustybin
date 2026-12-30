@@ -108,6 +108,7 @@ pub struct Client {
 
 impl Client {
     pub fn new(base: &str, token: Option<String>) -> Result<Self> {
+        crate::egress::install_crypto_provider();
         // No redirects: a 307 would re-post a sign-in's password, and the
         // session and manage-token headers, to wherever it points.
         let mut builder = reqwest::Client::builder()

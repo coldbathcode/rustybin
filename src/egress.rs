@@ -1135,6 +1135,7 @@ impl Egress {
     /// that knows the pinned name only), no system proxy, no redirects
     /// (a redirect could leave the allowed host), the TLS roots, timeouts.
     pub fn client(&self, pinned: &Pinned, timeout: Duration) -> Result<reqwest::Client, String> {
+        install_crypto_provider();
         let mut builder = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .timeout(timeout)
@@ -1260,6 +1261,20 @@ pub fn url_origin(url: &str) -> String {
             })
         })
         .unwrap_or_else(|| "(invalid URL)".to_string())
+}
+
+/// Install the aws-lc-rs provider as the process default, once.
+///
+/// reqwest 0.12 with `rustls-tls-manual-roots-no-provider` looks up that
+/// default when a client is built and panics with "No provider set" if none
+/// is installed. rustls builders that take an explicit provider do not
+/// install one. Safe to call from every client constructor and from tests
+/// that build a client without starting a server.
+pub(crate) fn install_crypto_provider() {
+    static INSTALLED: std::sync::Once = std::sync::Once::new();
+    INSTALLED.call_once(|| {
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    });
 }
 
 /// HTTPS client configuration (public web roots, explicit crypto provider).
@@ -1920,5 +1935,13 @@ mod tests {
         }
         assert!(!is_control_prefix("/api/_rustybinish"));
         assert_eq!(normalise_path("/a/b/../c?x=/_rustybin"), "/a/c");
+    }
+
+    #[test]
+    fn a_reqwest_client_builds_without_starting_a_server() {
+        install_crypto_provider();
+        reqwest::Client::builder()
+            .build()
+            .expect("reqwest client");
     }
 }

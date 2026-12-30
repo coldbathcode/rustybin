@@ -253,6 +253,7 @@ pub async fn run(args: &[String]) -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    crate::egress::install_crypto_provider();
     let mut builder = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(120))
         .user_agent(concat!("rustybin-mcp-stdio/", env!("CARGO_PKG_VERSION")));

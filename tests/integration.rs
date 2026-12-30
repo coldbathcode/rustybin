@@ -289,9 +289,13 @@ async fn echo_reports_listener_scheme_and_port() {
     } {
         roots.add(cert.expect("ca cert")).expect("add root");
     }
-    let tls = rustls::ClientConfig::builder()
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+    let tls = rustls::ClientConfig::builder_with_provider(Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .expect("protocol versions")
+    .with_root_certificates(roots)
+    .with_no_client_auth();
     let connector = tokio_rustls::TlsConnector::from(Arc::new(tls));
     let tcp = TcpStream::connect(https).await.expect("connect");
     let name = rustls::pki_types::ServerName::try_from("localhost").expect("name");
@@ -478,9 +482,13 @@ async fn grpc_on_the_https_listener() {
     } {
         roots.add(cert.expect("ca cert")).expect("add root");
     }
-    let mut tls = rustls::ClientConfig::builder()
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+    let mut tls = rustls::ClientConfig::builder_with_provider(Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .expect("protocol versions")
+    .with_root_certificates(roots)
+    .with_no_client_auth();
     tls.alpn_protocols = vec![b"h2".to_vec()];
     let connector = tokio_rustls::TlsConnector::from(Arc::new(tls));
     let negotiated = Arc::new(std::sync::Mutex::new(None::<Vec<u8>>));
