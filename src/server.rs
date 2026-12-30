@@ -715,9 +715,12 @@ fn start_https(
         .map_err(|_| "no private key found in TLS key file")?;
 
     // Optional client certificate verification against the demo CA.
-    let mut server_config = rustls::ServerConfig::builder()
-        .with_client_cert_verifier(state.certs.client_verifier())
-        .with_single_cert(certs, key)?;
+    let mut server_config = rustls::ServerConfig::builder_with_provider(Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()?
+    .with_client_cert_verifier(state.certs.client_verifier())
+    .with_single_cert(certs, key)?;
     if config.grpc_on_http {
         // gRPC needs HTTP/2: offer it through ALPN (HTTP/1.1 stays available).
         server_config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];

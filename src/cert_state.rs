@@ -300,13 +300,18 @@ impl CertState {
             .add(ca_der)
             .expect("CA certificate is a valid trust anchor");
         let roots = Arc::new(roots);
-        let client_verifier = rustls::server::WebPkiClientVerifier::builder(roots.clone())
-            .allow_unauthenticated()
-            .build()
-            .expect("client certificate verifier");
-        let server_verifier = rustls::client::WebPkiServerVerifier::builder(roots)
-            .build()
-            .expect("server certificate verifier");
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let client_verifier = rustls::server::WebPkiClientVerifier::builder_with_provider(
+            roots.clone(),
+            provider.clone(),
+        )
+        .allow_unauthenticated()
+        .build()
+        .expect("client certificate verifier");
+        let server_verifier =
+            rustls::client::WebPkiServerVerifier::builder_with_provider(roots, provider)
+                .build()
+                .expect("server certificate verifier");
 
         tracing::info!("demo PKI ready: CA, server cert, client cert");
 
