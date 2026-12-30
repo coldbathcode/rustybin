@@ -1940,8 +1940,6 @@ mod tests {
     #[test]
     fn a_reqwest_client_builds_without_starting_a_server() {
         install_crypto_provider();
-        reqwest::Client::builder()
-            .build()
-            .expect("reqwest client");
+        reqwest::Client::builder().build().expect("reqwest client");
     }
 }
