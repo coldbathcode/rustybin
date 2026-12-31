@@ -1233,4 +1233,14 @@ mod tests {
         let mut report = Report::default();
         assert!(check_timestamp(&mut report, i64::MAX, -5, Some(300)).is_some());
     }
+
+    #[test]
+    fn unhex_decodes_even_hex_and_rejects_the_rest() {
+        assert_eq!(unhex(""), Some(vec![]));
+        assert_eq!(unhex("deadbeef"), Some(vec![0xde, 0xad, 0xbe, 0xef]));
+        assert_eq!(unhex("DEADBEEF"), Some(vec![0xde, 0xad, 0xbe, 0xef]));
+        assert_eq!(unhex("abc"), None);
+        assert_eq!(unhex("gg"), None);
+        assert_eq!(unhex("0g"), None);
+    }
 }
