@@ -1263,13 +1263,15 @@ pub fn url_origin(url: &str) -> String {
         .unwrap_or_else(|| "(invalid URL)".to_string())
 }
 
-/// Install the aws-lc-rs provider as the process default, once.
+/// Install the aws-lc-rs provider as the process default, once. A default
+/// the program already chose stays: the error that reports it is ignored.
 ///
 /// reqwest 0.12 with `rustls-tls-manual-roots-no-provider` looks up that
-/// default when a client is built and panics with "No provider set" if none
-/// is installed. rustls builders that take an explicit provider do not
-/// install one. Safe to call from every client constructor and from tests
-/// that build a client without starting a server.
+/// default when a client is built without a TLS configuration of its own
+/// (a plain `reqwest::Client::new()`, or [`tls_config`] failing) and panics
+/// with "No provider set" if none is installed. rustls builders that take an
+/// explicit provider do not install one. Safe to call from every client
+/// constructor and from tests that build a client without starting a server.
 pub(crate) fn install_crypto_provider() {
     static INSTALLED: std::sync::Once = std::sync::Once::new();
     INSTALLED.call_once(|| {
@@ -1278,8 +1280,9 @@ pub(crate) fn install_crypto_provider() {
 }
 
 /// HTTPS client configuration (public web roots, explicit crypto provider).
-/// The process may have several rustls providers compiled in, so nothing
-/// relies on a process-wide default.
+/// The process may have several rustls providers compiled in, so this names
+/// its own and does not use the process-wide default. Only a client built
+/// without this configuration does: see `install_crypto_provider`.
 pub fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
