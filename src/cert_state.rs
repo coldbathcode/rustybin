@@ -261,6 +261,9 @@ impl CertState {
     }
 
     fn from_ca(ca: Ca) -> Self {
+        // Tests that build a reqwest client after creating state, and the
+        // HTTPS listener, both need the process default provider.
+        crate::egress::install_crypto_provider();
         // Server cert signed by the CA.
         let mut server_params = CertificateParams::new(vec![
             "localhost".to_string(),
@@ -300,13 +303,18 @@ impl CertState {
             .add(ca_der)
             .expect("CA certificate is a valid trust anchor");
         let roots = Arc::new(roots);
-        let client_verifier = rustls::server::WebPkiClientVerifier::builder(roots.clone())
-            .allow_unauthenticated()
-            .build()
-            .expect("client certificate verifier");
-        let server_verifier = rustls::client::WebPkiServerVerifier::builder(roots)
-            .build()
-            .expect("server certificate verifier");
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let client_verifier = rustls::server::WebPkiClientVerifier::builder_with_provider(
+            roots.clone(),
+            provider.clone(),
+        )
+        .allow_unauthenticated()
+        .build()
+        .expect("client certificate verifier");
+        let server_verifier =
+            rustls::client::WebPkiServerVerifier::builder_with_provider(roots, provider)
+                .build()
+                .expect("server certificate verifier");
 
         tracing::info!("demo PKI ready: CA, server cert, client cert");
 
