@@ -341,6 +341,7 @@ pub fn cluster_url(raw: &str, cluster: Option<&str>) -> Result<(String, String),
 /// [`super::safety::NodeResolver`], so a name that rebinds to a forbidden
 /// address after its URL was checked is refused at the connection.
 pub(super) fn http_client() -> Result<reqwest::Client, String> {
+    crate::egress::install_crypto_provider();
     let mut builder = reqwest::Client::builder();
     match crate::a2a::push::tls_config() {
         Ok(tls) => builder = builder.use_preconfigured_tls(tls),
